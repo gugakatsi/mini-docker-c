@@ -10,7 +10,7 @@ int main(int argc, char *argv[]) {
 	// You can use print statements as follows for debugging, they'll be visible when running tests.
 	printf("Logs from your program will appear here!\n");
 
-	printf("ARGC %i, ARGV %c", argc, argv);
+	printf("ARGC %i, ARGV %c", argc, argv[3]);
 	
 	char *command = argv[3];
 	int child_pid = fork();
