@@ -9,9 +9,6 @@ int main(int argc, char *argv[]) {
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
-	// You can use print statements as follows for debugging, they'll be visible when running tests.
-	printf("Logs from your program will appear here!\n");
-
 	// command and child pid proc 
 	char *command = argv[3];
 	int child_pid = fork();
