@@ -43,7 +43,13 @@ int main(int argc, char *argv[]) {
 		waitpid(child_pid, &status_ptr, 0);
 		printf("Child terminated");
 
-		return WEXITSTATUS(exit_code);
+       if (WIFEXITED(status_ptr)) {
+            printf("Child terminated with exit status %d\n", WEXITSTATUS(status_ptr));
+            return WEXITSTATUS(status_ptr);
+        } else {
+            printf("Child terminated abnormally\n");
+            return EXIT_FAILURE;
+        }	
 	}
 
 	return 0;
