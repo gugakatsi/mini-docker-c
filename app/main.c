@@ -3,6 +3,8 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <stdlib.h>
+#include <signal.h>
+
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 int main(int argc, char *argv[]) {
@@ -37,8 +39,11 @@ int main(int argc, char *argv[]) {
 		dup2(pc_pipe[0], STDOUT_FILENO);
 		close(pc_pipe[1]);
 
-		wait(NULL);
+		int status_ptr;
+		waitpid(child_pid, &status_ptr, 0);
 		printf("Child terminated");
+
+		return WEXITSTATUS(exit_code);
 	}
 
 	return 0;
