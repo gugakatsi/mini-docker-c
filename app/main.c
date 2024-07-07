@@ -117,7 +117,6 @@ int make_temp_chroot_dir(const char *dir_name) {
     exit(11); // Specific exit code for mkdir failure
 }
 
-
 void create_directories(const char *path) {
     char temp_path[256];
     char *p = NULL;
@@ -279,7 +278,6 @@ int main(int argc, char *argv[]) {
     // move into jailed dir
     chdir("/");
 
-
 	// Child proc
 	int child_pid = fork();
 	
@@ -321,7 +319,7 @@ int main(int argc, char *argv[]) {
             return WEXITSTATUS(status_ptr);
         } else {
             printf("Child terminated abnormally\n");
-            exit(14); // Specific exit code for abnormal termination
+            // exit(14); // Specific exit code for abnormal termination
         }	
 	}
 
