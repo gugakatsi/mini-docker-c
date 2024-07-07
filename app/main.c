@@ -277,7 +277,8 @@ int main(int argc, char *argv[]) {
     }
 
     // move into jailed dir
-    chdir("/");
+    // chdir("/");
+    printf("chdir-ed");
 
 	// Child proc
 	int child_pid = fork();
