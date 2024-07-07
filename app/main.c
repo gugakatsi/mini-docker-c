@@ -222,16 +222,16 @@ void copy_required_files(const char *command, char **deps_array, const char *des
         // free(command);
     }
 
-    for (int i = 1; deps_array[i] != NULL; i++) {
-        // printf("File %s", deps_array[i]);
-        char *filename = deps_array[i];
-        char *new_filename = get_new_filename(filename, destination);
-        if (new_filename != NULL) {
-            clone_file_into(filename, new_filename);
-            free(new_filename);
-            // free(filename);
-        }
-    }
+    // for (int i = 1; deps_array[i] != NULL; i++) {
+    //     // printf("File %s", deps_array[i]);
+    //     char *filename = deps_array[i];
+    //     char *new_filename = get_new_filename(filename, destination);
+    //     if (new_filename != NULL) {
+    //         clone_file_into(filename, new_filename);
+    //         free(new_filename);
+    //         // free(filename);
+    //     }
+    // }
 }
 
 // Placeholder for chroot functionality
