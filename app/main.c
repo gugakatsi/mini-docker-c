@@ -270,12 +270,12 @@ int main(int argc, char *argv[]) {
 
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
-	char **deps_array = list_shared_libraries(full_command_name);
+	// char **deps_array = list_shared_libraries(full_command_name);
     // printf("Error? %s | and deps %s|", argv[4], deps_array[0]);
     // if (true) {
         // display_deps_array(deps_array);
     char *temp_dir = "./temp132";
-    if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
+    if (make_temp_chroot_dir(temp_dir) == 0) {  
         // printf("copie-ed %s", deps_array[0]);
         // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
         copy_required_files(argv[3], NULL, temp_dir);
@@ -292,10 +292,8 @@ int main(int argc, char *argv[]) {
     }
 
     // Clean up
-    for (int i = 0; deps_array[i] != NULL; i++) {
-        free(deps_array[i]);
-    }
-    free(deps_array);
+    // for (int i = 0; deps_array[i] != NULL; i++) free(deps_array[i]);
+    // free(deps_array);
     // }
 
     // move into jailed dir
