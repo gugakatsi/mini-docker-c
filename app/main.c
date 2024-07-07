@@ -313,7 +313,7 @@ int main(int argc, char *argv[]) {
 			// perror("execv");
             char buf[256];
             strerror_r(errno, buf, sizeof(buf));
-            fprintf(stderr, buf);
+            fprintf(stdout, buf);
 			exit(errno); // Specific exit code for execv failure
 		}
 	} else {
