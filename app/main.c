@@ -253,7 +253,7 @@ int main(int argc, char *argv[]) {
 	char *command = argv[3];
 
 	// Chroot
-	char **deps_array = list_shared_libraries(argv[1]);
+	char **deps_array = list_shared_libraries(argv[4]);
     printf("Error? %s", argv[4]);
     if (deps_array != NULL) {
         // display_deps_array(deps_array);
@@ -261,7 +261,7 @@ int main(int argc, char *argv[]) {
         char *temp_dir = "./temp132";
         if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
             printf("copie-ed %s", deps_array[0]);
-            copy_required_files(argv[1], deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
+            copy_required_files(argv[4], deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
 
             if (chroot_into(temp_dir) == 0) {
                 // Change directory inside chroot
