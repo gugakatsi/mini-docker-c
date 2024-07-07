@@ -151,8 +151,9 @@ int file_exists(const char *filename) {
 
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
+        printf("Errno %i", errno);
 		printf("No such file or directory\n");
-        exit(2); // Specific exit code for file not found
+        // exit(2); // Specific exit code for file not found
     }
 
     struct stat file_stats;
@@ -160,20 +161,20 @@ void clone_file_into(const char *filename, const char *new_filename) {
     int fd_from = open(filename, O_RDONLY);
     if (fd_from == -1) {
         perror("Error opening source file");
-        exit(14); // Specific exit code for file open failure
+        // exit(14); // Specific exit code for file open failure
     }
     
     if (fstat(fd_from, &file_stats) == -1) {
         perror("Error getting file stats");
         close(fd_from);
-        exit(14); // Specific exit code for fstat failure
+        // exit(14); // Specific exit code for fstat failure
     }
 
     void *address = mmap(0, file_stats.st_size, PROT_READ, MAP_PRIVATE, fd_from, 0);
     if (address == MAP_FAILED) {
         perror("Error mapping source file");
         close(fd_from);
-        exit(14); // Specific exit code for mmap failure
+        // exit(14); // Specific exit code for mmap failure
     }
 
     // Ensure the directory exists before creating the file
@@ -186,13 +187,13 @@ void clone_file_into(const char *filename, const char *new_filename) {
         perror("Error creating destination file");
         munmap(address, file_stats.st_size);
         close(fd_from);
-        exit(14); // Specific exit code for file creation failure
+        // exit(14); // Specific exit code for file creation failure
     }
 
     if (write(fd_to, address, file_stats.st_size) == -1) {
         printf("For old %s -> %s", filename, new_filename);
         perror("Error writing to destination file");
-        exit(14); // Specific exit code for file write failure
+        // exit(14); // Specific exit code for file write failure
     }
 
     munmap(address, file_stats.st_size);
@@ -206,7 +207,7 @@ char* get_new_filename(const char *filename, const char *dir) {
     char *new_name = (char *) malloc(new_name_len);
     if (new_name == NULL) {
         perror("Error allocating memory for new filename");
-        exit(14); // Specific exit code for memory allocation failure
+       //  exit(14); // Specific exit code for memory allocation failure
     }
     snprintf(new_name, new_name_len, "%s%s", dir, filename);
     return new_name;
@@ -238,7 +239,7 @@ int chroot_into(const char *destination) {
     // Placeholder: Implement chroot functionality
     if (chroot(destination) == -1) {
         perror("chroot");
-        exit(14); // Specific exit code for chroot failure
+        // exit(14); // Specific exit code for chroot failure
     } 
     return 0;
 }
@@ -263,7 +264,7 @@ int main(int argc, char *argv[]) {
                 // Change directory inside chroot
                 if (chdir("/") == -1) {
                     perror("chdir");
-                    exit(14); // Specific exit code for chdir failure
+                    // exit(14); // Specific exit code for chdir failure
                 }
             }
         }
@@ -285,12 +286,12 @@ int main(int argc, char *argv[]) {
 	int pc_pipe[2];
 	if (pipe(pc_pipe)) {
 		fprintf(stderr, "Pipe failed\n");
-		exit(14); // Specific exit code for pipe failure
+		// exit(14); // Specific exit code for pipe failure
 	}
 	
 	if (child_pid == -1) {
 	    printf("Error forking!");
-	    exit(14); // Specific exit code for fork failure
+	    // exit(14); // Specific exit code for fork failure
 	}
 	
 	if (child_pid == 0) {
@@ -303,7 +304,7 @@ int main(int argc, char *argv[]) {
 		// Execute command inside chroot
 		if (execv(argv[1], &argv[3]) == -1) {
 			perror("execv");
-			exit(14); // Specific exit code for execv failure
+			// exit(14); // Specific exit code for execv failure
 		}
 	} else {
 		// Parent proc
