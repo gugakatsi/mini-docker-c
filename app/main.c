@@ -253,7 +253,7 @@ int main(int argc, char *argv[]) {
 	char *command = argv[3];
 
 	// Chroot
-	char **deps_array = list_shared_libraries(argv[4]);
+	char **deps_array = list_shared_libraries("/bin/ls");
     printf("Error? %s | and deps %s|", argv[4], deps_array[0]);
     if (deps_array != NULL) {
         // display_deps_array(deps_array);
