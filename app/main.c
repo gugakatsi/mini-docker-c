@@ -308,7 +308,7 @@ int main(int argc, char *argv[]) {
 
 		// execv(command, &argv[3]);
 		// Execute command inside chroot
-		if (execv(argv[1], &argv[3]) == -1) {
+		if (execv(argv[4], &argv[5]) == -1) {
 			perror("execv");
 			exit(errno); // Specific exit code for execv failure
 		}
