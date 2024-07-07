@@ -4,15 +4,281 @@
 #include <sys/types.h>
 #include <stdlib.h>
 #include <signal.h>
-
+#include <string.h>
+#include <ctype.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <errno.h>
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
+// Function to parse the library name from otool output
+char* parse_library_name(char full_output[]) {
+    char *pathname = (char *) malloc((strlen(full_output) + 1) * sizeof(char));
+    if (pathname == NULL) {
+        perror("Error allocating memory for pathname");
+        return NULL;
+    }
+
+    int path_i = 0;
+    for (int i = 0; i < strlen(full_output); i++) {
+        if (isspace(full_output[i])) {
+            continue; // Skip leading spaces
+        }
+
+        // Read until a space or '(' character is encountered
+        while (full_output[i] != ' ' && full_output[i] != '(' && full_output[i] != '\0') {
+            pathname[path_i++] = full_output[i++];
+        }
+        pathname[path_i] = '\0';
+        break;
+    }
+
+    return pathname;
+}
+
+// Function to list shared libraries of a binary using otool
+char** list_shared_libraries(const char *filename) {
+    char command[256];
+    snprintf(command, sizeof(command), "ldd %s", filename);
+    
+    FILE *fp = popen(command, "r");
+    if (fp == NULL) {
+        perror("popen");
+        return NULL;
+    }
+
+    char buffer[1024];
+    int dep_i = 0;
+    size_t deps_size = 10; // Initial allocation for 10 dependencies
+    char **deps = (char **) malloc(deps_size * sizeof(char *));
+
+    if (deps == NULL) {
+        perror("Error allocating memory for deps");
+        pclose(fp);
+        return NULL;
+    }
+
+    while (fgets(buffer, sizeof(buffer), fp) != NULL) {
+        printf("> %s", buffer);
+
+        // Remove newline character if present
+        buffer[strcspn(buffer, "\n")] = '\0';
+
+        // Parse library name from buffer
+        char *pathname = parse_library_name(buffer);
+        if (pathname == NULL) {
+            perror("Error parsing library name");
+            continue;
+        }
+
+        // Reallocate memory if needed
+        if (dep_i >= deps_size) {
+            deps_size *= 2;
+            deps = (char **) realloc(deps, deps_size * sizeof(char *));
+            if (deps == NULL) {
+                perror("Error reallocating memory for deps");
+                free(pathname);
+                pclose(fp);
+                return NULL;
+            }
+        }
+
+        // Allocate memory for the new dependency string
+        deps[dep_i] = pathname;
+        dep_i++;
+    }
+
+    // Close the pipe
+    pclose(fp);
+
+    // Null-terminate the dependencies array
+    deps = realloc(deps, (dep_i + 1) * sizeof(char *));
+    deps[dep_i] = NULL;
+
+    return deps;
+}
+
+int make_temp_chroot_dir(const char *dir_name) {
+    mode_t mode = 0755;  // rwxr-xr-x
+
+    if (mkdir(dir_name, mode) == 0) {
+        return 0;  // Directory created successfully
+    }
+
+    // Check if the error is due to directory already existing
+    if (errno == EEXIST) {
+        printf("Directory '%s' already exists. Ignoring...\n", dir_name);
+        return 0;  // Treat as success (since we're ignoring this error)
+    }
+
+    // Other errors
+    perror("Error creating temporary directory");
+    return -1;
+}
+
+
+void create_directories(const char *path) {
+    char temp_path[256];
+    char *p = NULL;
+    size_t len;
+
+    snprintf(temp_path, sizeof(temp_path), "%s", path);
+    len = strlen(temp_path);
+
+    // Remove the filename component
+    for(p = temp_path + len - 1; p != temp_path; p--) {
+        if(*p == '/') {
+            *p = '\0';
+            break;
+        }
+    }
+
+    // Iterate over the path and create directories as needed
+    for(p = temp_path + 1; *p; p++) {
+        if(*p == '/') {
+            *p = '\0';
+            mkdir(temp_path, S_IRWXU);
+            *p = '/';
+        }
+    }
+    mkdir(temp_path, S_IRWXU);
+}
+
+
+int file_exists(const char *filename) {
+    return access(filename, F_OK) == 0;
+}
+
+void clone_file_into(const char *filename, const char *new_filename) {
+    if (!file_exists(filename)) {
+        return;
+    }
+
+    struct stat file_stats;
+    
+    int fd_from = open(filename, O_RDONLY);
+    if (fd_from == -1) {
+        perror("Error opening source file");
+        return;
+    }
+    
+    if (fstat(fd_from, &file_stats) == -1) {
+        perror("Error getting file stats");
+        close(fd_from);
+        return;
+    }
+
+    void *address = mmap(0, file_stats.st_size, PROT_READ, MAP_PRIVATE, fd_from, 0);
+    if (address == MAP_FAILED) {
+        perror("Error mapping source file");
+        close(fd_from);
+        return;
+    }
+
+    // Ensure the directory exists before creating the file
+    create_directories(new_filename);
+
+    int fd_to = open(new_filename, O_CREAT | O_WRONLY | O_TRUNC, 0777);
+    // FIXME
+    if (fd_to == -1) {
+        printf("For old %s -> %s", filename, new_filename);
+        perror("Error creating destination file");
+        munmap(address, file_stats.st_size);
+        close(fd_from);
+        return;
+    }
+
+    if (write(fd_to, address, file_stats.st_size) == -1) {
+        printf("For old %s -> %s", filename, new_filename);
+        perror("Error writing to destination file");
+    }
+
+    munmap(address, file_stats.st_size);
+    close(fd_from);
+    close(fd_to);
+}
+
+char* get_new_filename(const char *filename, const char *dir) {
+    printf("%s%s", dir, filename);
+    size_t new_name_len = strlen(dir) + strlen(filename) + 1; // +2 for '/' and '\0'
+    char *new_name = (char *) malloc(new_name_len);
+    if (new_name == NULL) {
+        perror("Error allocating memory for new filename");
+        return NULL;
+    }
+    snprintf(new_name, new_name_len, "%s%s", dir, filename);
+    return new_name;
+}
+
+void copy_required_files(const char *command, char **deps_array, const char *destination) {
+    // Clone command manually
+    char *new_command_f_name = get_new_filename(command, destination);
+    if (new_command_f_name != NULL) {
+        clone_file_into(command, new_command_f_name);
+        free(new_command_f_name);
+        // free(command);
+    }
+
+    for (int i = 1; deps_array[i] != NULL; i++) {
+        printf("File %s", deps_array[i]);
+        char *filename = deps_array[i];
+        char *new_filename = get_new_filename(filename, destination);
+        if (new_filename != NULL) {
+            clone_file_into(filename, new_filename);
+            free(new_filename);
+            // free(filename);
+        }
+    }
+}
+
+// Placeholder for chroot functionality
+int chroot_into(const char *destination) {
+    // Placeholder: Implement chroot functionality
+    if (chroot(destination) == -1) {
+        perror("chroot");
+        return 1;
+    } 
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
 	// command and child pid proc 
 	char *command = argv[3];
+
+	// Chroot
+	char **deps_array = list_shared_libraries(argv[1]);
+    if (deps_array != NULL) {
+        display_deps_array(deps_array);
+
+        char *temp_dir = "./temp132";
+        if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
+            copy_required_files(argv[1], deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
+            
+            if (chroot_into(temp_dir) == 0) {
+                // Change directory inside chroot
+                if (chdir("/") == -1) {
+                    perror("chdir");
+                    return 1;
+                }
+            }
+        }
+
+        // Clean up
+        for (int i = 0; deps_array[i] != NULL; i++) {
+            free(deps_array[i]);
+        }
+        free(deps_array);
+    }
+
+    // move into jailed dir
+    chdir("/");
+
+
+	// Child proc
 	int child_pid = fork();
 	
 	// pipe
@@ -33,7 +299,12 @@ int main(int argc, char *argv[]) {
 		dup2(STDOUT_FILENO, pc_pipe[1]);
 		dup2(STDERR_FILENO, pc_pipe[1]);
 
-		execv(command, &argv[3]);
+		// execv(command, &argv[3]);
+		// Execute command inside chroot
+		if (execv(argv[1], &argv[3]) == -1) {
+			perror("execv");
+			return 1;
+		}
 	} else {
 		// Parent proc
 		dup2(pc_pipe[0], STDOUT_FILENO);
