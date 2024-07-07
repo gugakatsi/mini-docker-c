@@ -152,6 +152,7 @@ int file_exists(const char *filename) {
 
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
+		printf("yoo");
 		perror("");
         return;
     }
