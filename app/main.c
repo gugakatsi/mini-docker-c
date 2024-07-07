@@ -218,7 +218,7 @@ void copy_required_files(const char *command, char **deps_array, const char *des
     // Clone command manually
     char *new_command_f_name = get_new_filename(command, destination);
     if (new_command_f_name != NULL) {
-        printf("commando %s", command);
+        // printf("commando %s", command);
         clone_file_into(command, new_command_f_name);
         free(new_command_f_name);
         // free(command);
@@ -266,7 +266,7 @@ int main(int argc, char *argv[]) {
 
             if (chroot_into(temp_dir) == 0) {
                 // Change directory inside chroot
-                printf("chrooted-ed");
+                printf("chrooted-ed\n");
 
                 if (chdir("/") == -1) {
                     perror("chdir");
