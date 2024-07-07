@@ -108,8 +108,9 @@ int make_temp_chroot_dir(const char *dir_name) {
 
     // Check if the error is due to directory already existing
     if (errno == EEXIST) {
-        printf("Directory '%s' already exists. Ignoring...\n", dir_name);
-        exit(errno);  // Treat as success (since we're ignoring this error)
+        // printf("Directory '%s' already exists. Ignoring...\n", dir_name);
+        // exit(errno);  // Treat as success (since we're ignoring this error)
+        return 0;
     }
 
     // Other errors
