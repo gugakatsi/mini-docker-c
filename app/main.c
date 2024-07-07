@@ -151,7 +151,7 @@ int file_exists(const char *filename) {
 }
 
 void clone_file_into(const char *filename, const char *new_filename) {
-    pintf("cloning %s into %s", filename, new_filename);
+    printf("cloning %s into %s", filename, new_filename);
     if (!file_exists(filename)) {
         // printf("Errno %i", errno);
 		printf("No such file or directory\n");
