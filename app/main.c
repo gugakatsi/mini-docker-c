@@ -151,10 +151,10 @@ int file_exists(const char *filename) {
 }
 
 void clone_file_into(const char *filename, const char *new_filename) {
-    printf("cloning %s into %s", filename, new_filename);
+    // printf("cloning %s into %s", filename, new_filename);
     if (!file_exists(filename)) {
         // printf("Errno %i", errno);
-		printf("No such file or directory %s\n");
+		printf("No such file or directory");
         exit(errno); // Specific exit code for file not found
     }
 
@@ -324,11 +324,11 @@ int main(int argc, char *argv[]) {
 
 		// execv(command, &argv[3]);
 		// Execute command inside chroot
-        printf("arg 1 %s arg 2 %s", argv[4], argv[5]);
+        // printf("arg 1 %s arg 2 %s", argv[4], argv[5]);
 		if (execv(command, &argv[3]) == -1) {
 			// perror("execv");
             char buf[256];
-            printf("error from %s", argv[4]);
+            // printf("error from %s", argv[4]);
             strerror_r(errno, buf, sizeof(buf));
             fprintf(stdout, buf);
 			exit(errno); // Specific exit code for execv failure
