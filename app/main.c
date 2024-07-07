@@ -311,6 +311,9 @@ int main(int argc, char *argv[]) {
 		// Execute command inside chroot
 		if (execv(argv[4], &argv[5]) == -1) {
 			// perror("execv");
+            char buf[256];
+            strerror_r(errno, buf, sizeof(buf));
+            fprintf(stderr, buf);
 			exit(errno); // Specific exit code for execv failure
 		}
 	} else {
