@@ -60,7 +60,7 @@ char** list_shared_libraries(const char *filename) {
     }
 
     while (fgets(buffer, sizeof(buffer), fp) != NULL) {
-        printf("> %s", buffer);
+        // printf("> %s", buffer);
 
         // Remove newline character if present
         buffer[strcspn(buffer, "\n")] = '\0';
@@ -108,7 +108,7 @@ int make_temp_chroot_dir(const char *dir_name) {
 
     // Check if the error is due to directory already existing
     if (errno == EEXIST) {
-        printf("Directory '%s' already exists. Ignoring...\n", dir_name);
+        // printf("Directory '%s' already exists. Ignoring...\n", dir_name);
         return 0;  // Treat as success (since we're ignoring this error)
     }
 
@@ -221,7 +221,7 @@ void copy_required_files(const char *command, char **deps_array, const char *des
     }
 
     for (int i = 1; deps_array[i] != NULL; i++) {
-        printf("File %s", deps_array[i]);
+        // printf("File %s", deps_array[i]);
         char *filename = deps_array[i];
         char *new_filename = get_new_filename(filename, destination);
         if (new_filename != NULL) {
@@ -252,7 +252,7 @@ int main(int argc, char *argv[]) {
 	// Chroot
 	char **deps_array = list_shared_libraries(argv[1]);
     if (deps_array != NULL) {
-        display_deps_array(deps_array);
+        // display_deps_array(deps_array);
 
         char *temp_dir = "./temp132";
         if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
