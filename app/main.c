@@ -259,7 +259,7 @@ int main(int argc, char *argv[]) {
 
         char *temp_dir = "./temp132";
         if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
-            printf("copie-ed %s", command);
+            printf("copie-ed %s", argv[1]);
             copy_required_files(argv[1], deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
 
             if (chroot_into(temp_dir) == 0) {
