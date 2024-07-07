@@ -152,7 +152,7 @@ int file_exists(const char *filename) {
 
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
-		perror("No such file or directory");
+		// perror();
         return;
     }
 
