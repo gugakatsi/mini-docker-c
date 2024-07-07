@@ -224,6 +224,7 @@ void copy_required_files(const char *command, char **deps_array, const char *des
         // free(command);
     }
 
+    // if (deps_array != NULL) {}
     // for (int i = 1; deps_array[i] != NULL; i++) {
     //     // printf("File %s", deps_array[i]);
     //     char *filename = deps_array[i];
@@ -278,6 +279,7 @@ int main(int argc, char *argv[]) {
         if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
             // printf("copie-ed %s", deps_array[0]);
             copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
+            copy_required_files(argv[3], NULL, temp_dir);
 
             if (chroot_into(temp_dir) == 0) {
                 // Change directory inside chroot
