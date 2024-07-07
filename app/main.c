@@ -254,6 +254,7 @@ int main(int argc, char *argv[]) {
 
 	// Chroot
 	char **deps_array = list_shared_libraries(argv[1]);
+    printf("Error? %s", deps_array[0]);
     if (deps_array != NULL) {
         // display_deps_array(deps_array);
 
