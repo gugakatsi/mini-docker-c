@@ -17,7 +17,7 @@ char* parse_library_name(char full_output[]) {
     char *pathname = (char *) malloc((strlen(full_output) + 1) * sizeof(char));
     if (pathname == NULL) {
         perror("Error allocating memory for pathname");
-        exit(errno); // Specific exit code for memory allocation failure
+        exit(errno);
     }
 
     int path_i = 0;
@@ -45,7 +45,7 @@ char** list_shared_libraries(const char *filename) {
     FILE *fp = popen(command, "r");
     if (fp == NULL) {
         perror("popen");
-        exit(errno); // Specific exit code for popen failure
+        exit(errno);
     }
 
     char buffer[1024];
@@ -56,12 +56,10 @@ char** list_shared_libraries(const char *filename) {
     if (deps == NULL) {
         perror("Error allocating memory for deps");
         pclose(fp);
-        exit(errno); // Specific exit code for memory allocation failure
+        exit(errno);
     }
 
     while (fgets(buffer, sizeof(buffer), fp) != NULL) {
-        // printf("> %s", buffer);
-
         // Remove newline character if present
         buffer[strcspn(buffer, "\n")] = '\0';
 
@@ -80,7 +78,7 @@ char** list_shared_libraries(const char *filename) {
                 perror("Error reallocating memory for deps");
                 free(pathname);
                 pclose(fp);
-                exit(errno); // Specific exit code for memory allocation failure
+                exit(errno);
             }
         }
 
@@ -108,13 +106,12 @@ int make_temp_chroot_dir(const char *dir_name) {
 
     // Check if the error is due to directory already existing
     if (errno == EEXIST) {
-        // printf("Directory '%s' already exists. Ignoring...\n", dir_name);
-        exit(errno);  // Treat as success (since we're ignoring this error)
+        return 0;  // Treat as success (since we're ignoring this error)
     }
 
     // Other errors
     perror("Error creating temporary directory");
-    exit(errno); // Specific exit code for mkdir failure
+    exit(errno);
 }
 
 void create_directories(const char *path) {
@@ -144,16 +141,14 @@ void create_directories(const char *path) {
     mkdir(temp_path, S_IRWXU);
 }
 
-
 int file_exists(const char *filename) {
     return access(filename, F_OK) == 0;
 }
 
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
-        // printf("Errno %i", errno);
-		printf("No such file or directory\n");
-        exit(errno); // Specific exit code for file not found
+        fprintf(stderr, "No such file or directory: %s\n", filename);
+        exit(ENOENT);
     }
 
     struct stat file_stats;
@@ -161,39 +156,36 @@ void clone_file_into(const char *filename, const char *new_filename) {
     int fd_from = open(filename, O_RDONLY);
     if (fd_from == -1) {
         perror("Error opening source file");
-        exit(errno); // Specific exit code for file open failure
+        exit(errno);
     }
     
     if (fstat(fd_from, &file_stats) == -1) {
         perror("Error getting file stats");
         close(fd_from);
-        exit(errno); // Specific exit code for fstat failure
+        exit(errno);
     }
 
     void *address = mmap(0, file_stats.st_size, PROT_READ, MAP_PRIVATE, fd_from, 0);
     if (address == MAP_FAILED) {
         perror("Error mapping source file");
         close(fd_from);
-        exit(errno); // Specific exit code for mmap failure
+        exit(errno);
     }
 
     // Ensure the directory exists before creating the file
     create_directories(new_filename);
 
     int fd_to = open(new_filename, O_CREAT | O_WRONLY | O_TRUNC, 0777);
-    // FIXME
     if (fd_to == -1) {
-        // printf("For old %s -> %s", filename, new_filename);
         perror("Error creating destination file");
         munmap(address, file_stats.st_size);
         close(fd_from);
-        exit(errno); // Specific exit code for file creation failure
+        exit(errno);
     }
 
     if (write(fd_to, address, file_stats.st_size) == -1) {
-        printf("For old %s -> %s", filename, new_filename);
         perror("Error writing to destination file");
-        exit(errno); // Specific exit code for file write failure
+        exit(errno);
     }
 
     munmap(address, file_stats.st_size);
@@ -202,12 +194,11 @@ void clone_file_into(const char *filename, const char *new_filename) {
 }
 
 char* get_new_filename(const char *filename, const char *dir) {
-    // printf("%s%s", dir, filename);
     size_t new_name_len = strlen(dir) + strlen(filename) + 1; // +2 for '/' and '\0'
     char *new_name = (char *) malloc(new_name_len);
     if (new_name == NULL) {
         perror("Error allocating memory for new filename");
-        exit(errno); // Specific exit code for memory allocation failure
+        exit(errno);
     }
     snprintf(new_name, new_name_len, "%s%s", dir, filename);
     return new_name;
@@ -219,52 +210,46 @@ void copy_required_files(const char *command, char **deps_array, const char *des
     if (new_command_f_name != NULL) {
         clone_file_into(command, new_command_f_name);
         free(new_command_f_name);
-        // free(command);
     }
 
     for (int i = 1; deps_array[i] != NULL; i++) {
-        // printf("File %s", deps_array[i]);
         char *filename = deps_array[i];
         char *new_filename = get_new_filename(filename, destination);
         if (new_filename != NULL) {
             clone_file_into(filename, new_filename);
             free(new_filename);
-            // free(filename);
         }
     }
 }
 
 // Placeholder for chroot functionality
 int chroot_into(const char *destination) {
-    // Placeholder: Implement chroot functionality
     if (chroot(destination) == -1) {
         perror("chroot");
-        exit(errno); // Specific exit code for chroot failure
+        exit(errno);
     } 
     return 0;
 }
 
 int main(int argc, char *argv[]) {
-	// Disable output buffering
-	setbuf(stdout, NULL);
+    // Disable output buffering
+    setbuf(stdout, NULL);
 
-	// command and child pid proc 
-	char *command = argv[3];
+    // command and child pid proc 
+    char *command = argv[3];
 
-	// Chroot
-	char **deps_array = list_shared_libraries(argv[1]);
+    // Chroot
+    char **deps_array = list_shared_libraries(argv[1]);
     if (deps_array != NULL) {
-        // display_deps_array(deps_array);
-
         char *temp_dir = "./temp132";
-        if (make_temp_chroot_dir(temp_dir) == 0) { // FIXME: ignore dir exists error 
-            copy_required_files(argv[1], deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
+        if (make_temp_chroot_dir(temp_dir) == 0) {
+            copy_required_files(argv[1], deps_array, temp_dir);
             
             if (chroot_into(temp_dir) == 0) {
                 // Change directory inside chroot
                 if (chdir("/") == -1) {
                     perror("chdir");
-                    exit(errno); // Specific exit code for chdir failure
+                    exit(errno);
                 }
             }
         }
@@ -276,53 +261,52 @@ int main(int argc, char *argv[]) {
         free(deps_array);
     }
 
-    // move into jailed dir
+    // Move into jailed dir
     chdir("/");
 
-	// Child proc
-	int child_pid = fork();
-	
-	// pipe
-	int pc_pipe[2];
-	if (pipe(pc_pipe)) {
-		fprintf(stderr, "Pipe failed\n");
-		exit(errno); // Specific exit code for pipe failure
-	}
-	
-	if (child_pid == -1) {
-	    printf("Error forking!");
-	    exit(errno); // Specific exit code for fork failure
-	}
-	
-	if (child_pid == 0) {
-		// Child proc
-		close(pc_pipe[0]);
-		dup2(STDOUT_FILENO, pc_pipe[1]);
-		dup2(STDERR_FILENO, pc_pipe[1]);
+    // Child proc
+    int child_pid = fork();
+    
+    // Pipe
+    int pc_pipe[2];
+    if (pipe(pc_pipe)) {
+        fprintf(stderr, "Pipe failed\n");
+        exit(errno);
+    }
+    
+    if (child_pid == -1) {
+        perror("Error forking");
+        exit(errno);
+    }
+    
+    if (child_pid == 0) {
+        // Child proc
+        close(pc_pipe[0]);
+        dup2(STDOUT_FILENO, pc_pipe[1]);
+        dup2(STDERR_FILENO, pc_pipe[1]);
 
-		// execv(command, &argv[3]);
-		// Execute command inside chroot
-		if (execv(argv[1], &argv[3]) == -1) {
-			perror("execv");
-			exit(errno); // Specific exit code for execv failure
-		}
-	} else {
-		// Parent proc
-		dup2(pc_pipe[0], STDOUT_FILENO);
-		close(pc_pipe[1]);
+        // Execute command inside chroot
+        if (execv(argv[1], &argv[3]) == -1) {
+            perror("execv");
+            exit(errno);
+        }
+    } else {
+        // Parent proc
+        dup2(pc_pipe[0], STDOUT_FILENO);
+        close(pc_pipe[1]);
 
-		int status_ptr;
-		waitpid(child_pid, &status_ptr, 0);
-		printf("Child terminated");
+        int status_ptr;
+        waitpid(child_pid, &status_ptr, 0);
+        printf("Child terminated");
 
-       if (WIFEXITED(status_ptr)) {
+        if (WIFEXITED(status_ptr)) {
             printf("Child terminated with exit status %d\n", WEXITSTATUS(status_ptr));
             return WEXITSTATUS(status_ptr);
         } else {
             printf("Child terminated abnormally\n");
-            exit(errno); // Specific exit code for abnormal termination
-        }	
-	}
+            exit(errno);
+        }
+    }
 
-	return 0;
+    return 0;
 }
