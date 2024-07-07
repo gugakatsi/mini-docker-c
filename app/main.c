@@ -266,7 +266,7 @@ int main(int argc, char *argv[]) {
 
             if (chroot_into(temp_dir) == 0) {
                 // Change directory inside chroot
-                printf("chrooted-ed\n");
+                // printf("chrooted-ed\n");
 
                 if (chdir("/") == -1) {
                     perror("chdir");
@@ -284,7 +284,7 @@ int main(int argc, char *argv[]) {
 
     // move into jailed dir
     // chdir("/");
-    printf("chdir-ed");
+    // printf("chdir-ed");
 
 	// Child proc
 	int child_pid = fork();
