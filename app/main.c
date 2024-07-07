@@ -107,14 +107,14 @@ int make_temp_chroot_dir(const char *dir_name) {
     }
 
     // Check if the error is due to directory already existing
-    // if (errno == EEXIST) {
-    //     // printf("Directory '%s' already exists. Ignoring...\n", dir_name);
-    //     return 0;  // Treat as success (since we're ignoring this error)
-    // }
-	
+    if (errno == EEXIST) {
+        // printf("Directory '%s' already exists. Ignoring...\n", dir_name);
+        exit(18);  // Treat as success (since we're ignoring this error)
+    }
+
     // Other errors
     perror("Error creating temporary directory");
-    exit(18); // Specific exit code for mkdir failure
+    exit(11); // Specific exit code for mkdir failure
 }
 
 
