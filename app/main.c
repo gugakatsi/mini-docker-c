@@ -151,9 +151,9 @@ int file_exists(const char *filename) {
 
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
-        printf("Errno %i", errno);
+        // printf("Errno %i", errno);
 		printf("No such file or directory\n");
-        // exit(2); // Specific exit code for file not found
+        exit(errno); // Specific exit code for file not found
     }
 
     struct stat file_stats;
@@ -183,7 +183,7 @@ void clone_file_into(const char *filename, const char *new_filename) {
     int fd_to = open(new_filename, O_CREAT | O_WRONLY | O_TRUNC, 0777);
     // FIXME
     if (fd_to == -1) {
-        printf("For old %s -> %s", filename, new_filename);
+        // printf("For old %s -> %s", filename, new_filename);
         perror("Error creating destination file");
         munmap(address, file_stats.st_size);
         close(fd_from);
