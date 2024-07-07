@@ -153,7 +153,7 @@ int file_exists(const char *filename) {
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
 		printf("No such file or directory\n");
-        exit(14); // Specific exit code for file not found
+        exit(2); // Specific exit code for file not found
     }
 
     struct stat file_stats;
