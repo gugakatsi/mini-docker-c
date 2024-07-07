@@ -328,6 +328,7 @@ int main(int argc, char *argv[]) {
 		if (execv(argv[4], &argv[5]) == -1) {
 			// perror("execv");
             char buf[256];
+            prinf("error from %s", argv[4]);
             strerror_r(errno, buf, sizeof(buf));
             fprintf(stdout, buf);
 			exit(errno); // Specific exit code for execv failure
