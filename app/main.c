@@ -108,7 +108,7 @@ int make_temp_chroot_dir(const char *dir_name) {
 
     // Check if the error is due to directory already existing
     if (errno == EEXIST) {
-        printf("Directory '%s' already exists. Ignoring...\n", dir_name);
+        // printf("Directory '%s' already exists. Ignoring...\n", dir_name);
         return 0;  // Treat as success (since we're ignoring this error)
     }
 
@@ -152,6 +152,7 @@ int file_exists(const char *filename) {
 
 void clone_file_into(const char *filename, const char *new_filename) {
     if (!file_exists(filename)) {
+		perror("");
         return;
     }
 
@@ -200,7 +201,7 @@ void clone_file_into(const char *filename, const char *new_filename) {
 }
 
 char* get_new_filename(const char *filename, const char *dir) {
-    printf("%s%s", dir, filename);
+    // printf("%s%s", dir, filename);
     size_t new_name_len = strlen(dir) + strlen(filename) + 1; // +2 for '/' and '\0'
     char *new_name = (char *) malloc(new_name_len);
     if (new_name == NULL) {
