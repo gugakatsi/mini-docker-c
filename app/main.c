@@ -325,7 +325,7 @@ int main(int argc, char *argv[]) {
 		// execv(command, &argv[3]);
 		// Execute command inside chroot
         printf("arg 1 %s arg 2 %s", argv[4], argv[5]);
-		if (execv(argv[4], &argv[5]) == -1) {
+		if (execv(command, &argv[3]) == -1) {
 			// perror("execv");
             char buf[256];
             printf("error from %s", argv[4]);
