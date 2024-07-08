@@ -292,7 +292,6 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Clean up
     // for (int i = 0; deps_array[i] != NULL; i++) free(deps_array[i]);
     // free(deps_array);
     // }
