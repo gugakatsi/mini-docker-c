@@ -1,3 +1,5 @@
+#define _GNU_SOURCE
+
 #include <stdio.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -10,6 +12,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <errno.h>
+#include <sched.h>
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 // Function to parse the library name from otool output
@@ -299,6 +302,11 @@ int main(int argc, char *argv[]) {
     // move into jailed dir
     // chdir("/");
     // printf("chdir-ed");
+
+    // change namespace
+    if (unshare(CLONE_NEWPID) == -1) {
+        exit(errno);
+    }
 
 	// Child proc
 	int child_pid = fork();
