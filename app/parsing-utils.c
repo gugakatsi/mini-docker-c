@@ -8,7 +8,7 @@ char* parse_token_from_http_response(char *http_response) {
     const char *token_key = "\"token\":";
 
     int token_index = 0;
-    size_t initial_token_size = 5000; // Initial size
+    size_t initial_token_size = strlen(http_response); // Initial size
     char *token = (char*) malloc(initial_token_size);
     size_t len = strlen(http_response);
 
@@ -40,11 +40,11 @@ char* parse_token_from_http_response(char *http_response) {
             token_key_index = 0;
         }
 
-        if (parsing_token == 1 && http_response[i] != "\"") {
+        if (parsing_token == 1 && http_response[i] != '\"') {
             token[token_index] = http_response[i];
             token_index++;
-        } else if (parsing_token == 1 && http_response[i] == "\"") {
-            token[token_index] = "\0";
+        } else if (parsing_token == 1 && http_response[i] == '\"') {
+            token[token_index] = '\0';
             return token;
         }
     }
