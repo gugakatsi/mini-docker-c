@@ -1,5 +1,6 @@
 #include "string.h"
 #include "stdio.h"
+#include "stdlib.h"
 
 char* parse_token_from_http_response(char *http_response) {
     int token_key_index = 0;
