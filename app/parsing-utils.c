@@ -20,8 +20,8 @@ char* parse_token_from_http_response(char *http_response) {
         char curr_char = http_response[i];
         // Match chars and increasing
         if (
-            strcmp(http_response[i], token_key[token_key_index]) == 0 &&
-            parsing_token != -1
+            parsing_token == -1 &&
+            curr_char == token_key[token_key_index] 
         ) {
             matched_key_indexes++;
             token_key_index++;
@@ -32,9 +32,8 @@ char* parse_token_from_http_response(char *http_response) {
 
         // Failed to match cars -> reseting matching params
         if (
-            parsing_token != 1 &&
+            parsing_token == -1 &&
             curr_char != token_key[token_key_index] &&
-            parsing_token != -1 && 
             token_key_index > 0
         ) {
             matched_key_indexes = 0;
