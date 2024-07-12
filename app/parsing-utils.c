@@ -15,6 +15,7 @@ char* parse_token_from_http_response(char *http_response) {
     // - find keyword "token:" -> if chars math token_key [i] 
     // - start new state append
     // - if (key == "") break loop and return value;
+    printf("Size %i", (int) strlen(token_key));
 
     for (size_t i = 0; i < len; i++) {
         char curr_char = http_response[i];
