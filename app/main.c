@@ -282,8 +282,8 @@ int main(int argc, char *argv[]) {
     char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
     char* auth_token = parse_token_from_http_response(auth_res);
-    cleanup_curl_globally();
-    
+    // cleanup_curl_globally();
+
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
 	// char **deps_array = list_shared_libraries(full_command_name);
