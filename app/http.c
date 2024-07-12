@@ -73,7 +73,7 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
             return NULL;
         }
 
-        // printf("Res from post: %s\n", response ? response : "No response");
+        printf("Res from post: %s\n", response ? response : "No response");
 
         if (headers) curl_slist_free_all(headers);
         curl_easy_cleanup(curl);
