@@ -26,9 +26,9 @@ char* parse_token_from_http_response(char *http_response) {
         ) {
             matched_key_indexes++;
             token_key_index++;
+            printf("Matched index %i\n", matched_key_indexes);
             if (matched_key_indexes == (int) strlen(token_key)) {
                 parsing_token = 1;
-                printf("Matched index %i\n", matched_key_indexes);
             }
         }
 
