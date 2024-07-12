@@ -29,7 +29,6 @@ char* parse_token_from_http_response(char *http_response) {
             token_key_index++;
             if (matched_key_indexes == (int) strlen(token_key)) {
                 parsing_token = 1;
-                continue;
                 // printf("Matched at str pos %i\n", i);
             }
         } else if ( // Failed to match cars -> reseting matching params
@@ -39,9 +38,7 @@ char* parse_token_from_http_response(char *http_response) {
         ) {
             matched_key_indexes = 0;
             token_key_index = 0;
-        }
-
-        if (parsing_token == 1 && http_response[i] != '\"') {
+        } else if (parsing_token == 1 && http_response[i] != '\"') {
             printf("token index: %i", token_index);
             token[token_index] = http_response[i];
             token_index++;
