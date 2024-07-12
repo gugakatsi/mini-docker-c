@@ -40,9 +40,16 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
 
         curl_easy_setopt(curl, CURLOPT_URL, url);
         if (token) {
+            char bearer_token[256];
             snprintf(bearer_token, sizeof(bearer_token), "Authorization: Bearer %s", token);
-            headers = curl_slist_append(headers, "Content-Type: application/json");
+
+            // Append the complete header string
             headers = curl_slist_append(headers, bearer_token);
+
+            // Set other required headers if needed
+            headers = curl_slist_append(headers, "Content-Type: application/json");
+
+            // Set the custom headers for the request
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
         }
         if (post_fields != NULL) {
