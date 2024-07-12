@@ -49,6 +49,10 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
 
         CURLcode res = curl_easy_perform(curl);
+
+        char *effective_url;
+        curl_easy_getinfo(curl, CURLINFO_EFFECTIVE_URL, &effective_url);
+        printf("Final URL: %s\n", effective_url);
         
         if (res != CURLE_OK) {
             fprintf(stderr, "curl_easy_perform() failed: %s\n",
