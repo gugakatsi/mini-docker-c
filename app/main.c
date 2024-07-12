@@ -281,10 +281,9 @@ int main(int argc, char *argv[]) {
     char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
     char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
-    printf("Auth res %s", auth_res);
     char* auth_token = parse_token_from_http_response(auth_res);
     cleanup_curl_globally();
-
+    
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
 	// char **deps_array = list_shared_libraries(full_command_name);
