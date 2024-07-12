@@ -20,7 +20,7 @@ char* parse_token_from_http_response(char *http_response) {
         char curr_char = http_response[i];
         // Match chars and increasing
         if (
-            strcmp(curr_char, token_key[token_key_index]) == 0 &&
+            strcmp(http_response[i], token_key[token_key_index]) == 0 &&
             parsing_token != -1
         ) {
             matched_key_indexes++;
