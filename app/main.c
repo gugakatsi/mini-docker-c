@@ -279,7 +279,7 @@ int main(int argc, char *argv[]) {
     init_curl_globally();
     char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
     char* auth_post_fields = get_auth_url_post_fields(DEFAULT_SERVICE, "alpine");
-    char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
+    char* auth_res = post_req_to_url(curl, "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull&client_id=codecrafters_gugakatsi", NULL, NULL);
     printf("Auth res %s", auth_res);
     cleanup_curl_globally();
 
