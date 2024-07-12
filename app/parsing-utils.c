@@ -3,9 +3,10 @@
 
 char* parse_token_from_http_response(char *http_response) {
     // FIXME
-    printf("Parsing token %i", sizeof(http_response));
-    for (int i = 0; i < strlen(http_response); i++) {
-        printf("Token Res at %i = %s", i, http_response[i]);
+    size_t len = strlen(http_response);
+    printf("Parsing token from response of length %zu\n", len);
+    for (size_t i = 0; i < len; i++) {
+        printf("Token Res at %zu = %c\n", i, http_response[i]);
     }
     return "TOKEN";
 }
