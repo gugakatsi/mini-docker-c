@@ -44,7 +44,6 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
             headers = curl_slist_append(headers, "Content-Type: application/json");
             headers = curl_slist_append(headers, bearer_token);
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-            printf("set token %s", token);
         }
         if (post_fields != NULL) {
             curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
