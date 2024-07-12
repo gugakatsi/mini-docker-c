@@ -17,6 +17,7 @@
 #include "http.h"
 #include "docker-registry-env.h"
 #include "archive-utils.h"
+#include "parsing-utils.h"
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 // Function to parse the library name from otool output
@@ -281,6 +282,7 @@ int main(int argc, char *argv[]) {
     char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
     printf("Auth res %s", auth_res);
+    char* auth_token = parse_token_from_http_response(auth_res);
     cleanup_curl_globally();
 
 	// Chroot
