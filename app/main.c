@@ -278,7 +278,7 @@ int main(int argc, char *argv[]) {
     CURL *curl;
     init_curl_globally();
     char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
-    char* auth_post_fields = get_auth_url_post_fields(DEFAULT_SERVICE, "alpine");
+    char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
     printf("Auth res %s", auth_res);
     cleanup_curl_globally();

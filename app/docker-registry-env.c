@@ -22,6 +22,7 @@ char* get_auth_url_for(char* service, char* image_name) {
     // char* url = concat(DOCKER_AUTH_URL, "?service=", service, "&scope=repository:library/");
     // char* final_url = concat(url, image_name, ":pull", "");
     // free(url);
+    char* auth_url = concat(DOCKER_AUTH_URL, "?", get_auth_url_post_fields(service, image_name), "");
     return DOCKER_AUTH_URL;
 }
 
