@@ -21,7 +21,7 @@ char* parse_token_from_http_response(char *http_response) {
         // Match chars and increasing
         if (
             parsing_token == -1 &&
-            curr_char == token_key[token_key_index] 
+            http_response[i] == token_key[token_key_index] 
         ) {
             matched_key_indexes++;
             token_key_index++;
