@@ -4,7 +4,7 @@
 char* parse_token_from_http_response(char *http_response) {
     int token_key_index = 0;
     int matched_key_indexes = 0; 
-    char* token_key = "\"token:\"";
+    const char *token_key = "\"token\":";
 
     int token_index = 0;
     char* token;
