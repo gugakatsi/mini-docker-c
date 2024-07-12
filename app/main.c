@@ -278,7 +278,7 @@ int main(int argc, char *argv[]) {
     // Fetch auth token first
     CURL *curl;
     init_curl_globally();
-    char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
+    char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "busybox");
     char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
 
@@ -288,7 +288,7 @@ int main(int argc, char *argv[]) {
 
     // Parse token and Fetch image manifest
     char* auth_token = parse_token_from_http_response(auth_res);
-    char* manifest_url = get_manifest_url_for("alpine");
+    char* manifest_url = get_manifest_url_for("busybox");
     char* image_manifest_res = post_req_to_url(curl, manifest_url, NULL, auth_token);
 
     if (image_manifest_res == NULL) {
