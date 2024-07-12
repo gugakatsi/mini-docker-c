@@ -302,7 +302,6 @@ int main(int argc, char *argv[]) {
     // free(deps_array);
     // }
 
-    // move into jailed dir
     // chdir("/");
     // printf("chdir-ed");
 
