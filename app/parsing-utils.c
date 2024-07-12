@@ -41,6 +41,7 @@ char* parse_token_from_http_response(char *http_response) {
         }
 
         if (parsing_token == 1 && http_response[i] != '\"') {
+            printf("token index: %i", token_index);
             token[token_index] = http_response[i];
             token_index++;
         } else if (parsing_token == 1 && http_response[i] == '\"') {
