@@ -281,10 +281,22 @@ int main(int argc, char *argv[]) {
     char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
     char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
+
+    if (auth_res == NULL) {
+        exit(errno);
+    }
+
+    // Parse token and Fetch image manifest
     char* auth_token = parse_token_from_http_response(auth_res);
-    printf("Auth res %s\n", auth_res);
-    printf("Auth token %s\n", auth_token);
-    // cleanup_curl_globally();
+    char* manifest_url = get_manifest_url_for("alpine");
+    char* image_manifest_res = post_req_to_url(curl, manifest_url, NULL, auth_token);
+
+    if (image_manifest_res == NULL) {
+        exit(errno);
+    }
+    printf("Image manifest %s", image_manifest_res);
+
+    cleanup_curl_globally();
 
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
