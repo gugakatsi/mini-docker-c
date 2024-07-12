@@ -39,10 +39,10 @@ char* parse_token_from_http_response(char *http_response) {
             token_key_index = 0;
         }
 
-        if (parsing_token == 1 && curr_char != "\"") {
-            token[token_index] = curr_char;
+        if (parsing_token == 1 && http_response[i] != "\"") {
+            token[token_index] = http_response[i];
             token_index++;
-        } else if (parsing_token == 1 && curr_char == "\"") {
+        } else if (parsing_token == 1 && http_response[i] == "\"") {
             token[token_index] = "\0";
             return token;
         }
