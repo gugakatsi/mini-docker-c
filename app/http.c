@@ -47,6 +47,7 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
 
             // Set other required headers if needed
             headers = curl_slist_append(headers, "Content-Type: application/json");
+            headers = curl_slist_append(headers, "Accept: application/vnd.docker.distribution.manifest.v2+json");
 
             // Set the custom headers for the request
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
@@ -79,6 +80,7 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
         curl_easy_cleanup(curl);
         return response;
     }
+
 
     curl_easy_cleanup(curl);
     return NULL;
