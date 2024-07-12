@@ -31,7 +31,6 @@ static size_t write_callback(void *data, size_t size, size_t nmemb, void *userp)
 }
 
 char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
-    printf("POSTING %s F %s", url, post_fields);
     curl = curl_easy_init();
     if (curl) {
         struct curl_slist *headers = NULL;
