@@ -4,7 +4,7 @@
 #define LAYER_FTYPE_TAR "TAR"
 #define LAYER_FTYPE_TAR_GZ "TAR_GZ"
 
-#define DOCKER_AUTH_URL "https://auth.docker.io/token"
+#define DOCKER_AUTH_URL "https://auth.docker.io/token?"
 #define DOCKER_HUB_URL "https://registry.hub.docker.com/v2/library/"
 #define DEFAULT_SERVICE "registry.docker.io"
 
