@@ -7,7 +7,7 @@ char* parse_token_from_http_response(char *http_response) {
     char* token_key = "\"token:\"";
 
     int token_index = 0;
-    char* token;
+    char* token = (char *) malloc(strlen(http_response));
     size_t len = strlen(http_response);
 
     int parsing_token = -1;
@@ -25,9 +25,10 @@ char* parse_token_from_http_response(char *http_response) {
         ) {
             matched_key_indexes++;
             token_key_index++;
-            if (matched_key_indexes == strlen(token_key)) 
+            if (matched_key_indexes == strlen(token_key)) {
                 parsing_token = 1;
                 printf("Matched index %i\n", matched_key_indexes);
+            }
         }
 
         // Failed to match cars -> reseting matching params
