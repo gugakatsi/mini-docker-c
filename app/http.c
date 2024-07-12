@@ -7,10 +7,12 @@
 
 int init_curl_globally() {
     curl_global_init(CURL_GLOBAL_ALL);
+    return 0;
 }
 
 int cleanup_curl_globally() {
     curl_global_cleanup();
+    return 0;
 }
 
 static size_t write_callback(void *data, size_t size, size_t nmemb, void *userp) {
@@ -43,8 +45,10 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
             headers = curl_slist_append(headers, bearer_token);
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
         }
-        if (post_fields != NULL) 
+        if (post_fields != NULL) {
             curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
+            printf("Post fields: %s\n", post_fields);  // Debug output
+        }
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
 
