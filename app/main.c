@@ -14,6 +14,9 @@
 #include <errno.h>
 #include <sched.h>
 
+#include "http.h"
+#include "docker-registry-env.h"
+
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 // Function to parse the library name from otool output
 char* parse_library_name(char full_output[]) {
