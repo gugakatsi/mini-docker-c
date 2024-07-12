@@ -27,8 +27,7 @@ char* parse_token_from_http_response(char *http_response) {
             token_key_index++;
             if (matched_key_indexes == strlen(token_key)) 
                 parsing_token = 1;
-                printf("Found at %i \n matched %i", i, strlen(token_key));
-                continue;
+                printf("Matched index %i\n", matched_key_indexes);
         }
 
         // Failed to match cars -> reseting matching params
