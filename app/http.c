@@ -13,38 +13,60 @@ int cleanup_curl_globally() {
     curl_global_cleanup();
 }
 
-char* post__req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
+static size_t write_callback(void *data, size_t size, size_t nmemb, void *userp) {
+    size_t realsize = size * nmemb;
+    char *response = *((char **)userp);
+    size_t old_length = response ? strlen(response) : 0;
+    response = realloc(response, old_length + realsize + 1);
+    if (response == NULL) {
+        fprintf(stderr, "Not enough memory (realloc returned NULL)\n");
+        return 0;
+    }
+    memcpy(&(response[old_length]), data, realsize);
+    response[old_length + realsize] = '\0';
+    *((char **)userp) = response;
+    return realsize;
+}
+
+char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
     curl = curl_easy_init();
     if (curl) {
         struct curl_slist *headers = NULL;
         char bearer_token[256];
+        char *response = NULL;
 
         curl_easy_setopt(curl, CURLOPT_URL, url);
         if (post_fields != NULL) 
             curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
         if (token) {
-            snprintf(bearer_token, sizeof(token), "Authorization: Bearer %s", token);
+            snprintf(bearer_token, sizeof(bearer_token), "Authorization: Bearer %s", token);
             headers = curl_slist_append(headers, "Content-Type: application/json");
             headers = curl_slist_append(headers, bearer_token);
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
         }
-        CURLcode *res = curl_easy_perform(curl);
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+
+        CURLcode res = curl_easy_perform(curl);
         
         if (res != CURLE_OK) {
             fprintf(stderr, "curl_easy_perform() failed: %s\n",
               curl_easy_strerror(res));   
-            exit(errno);
+            if (headers) curl_slist_free_all(headers);
+            curl_easy_cleanup(curl);
+            free(response);
+            return NULL;
         }
 
-        printf("Res from post %s", res);
+        printf("Res from post: %s\n", response ? response : "No response");
 
-        if (token) curl_slist_free_all(headers);
+        if (headers) curl_slist_free_all(headers);
         curl_easy_cleanup(curl);
-        return res;
+        return response;
     }
 
     curl_easy_cleanup(curl);
-    exit(errno);
+    return NULL;
 }
 
 char* get_req_to_url(char *url) {}

@@ -151,7 +151,6 @@ void create_directories(const char *path) {
     mkdir(temp_path, S_IRWXU);
 }
 
-
 int file_exists(const char *filename) {
     return access(filename, F_OK) == 0;
 }
