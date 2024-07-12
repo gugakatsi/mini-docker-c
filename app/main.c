@@ -16,6 +16,7 @@
 
 #include "http.h"
 #include "docker-registry-env.h"
+#include "archive-utils.h"
 
 // Usage: your_docker.sh run <image> <command> <arg1> <arg2> ...
 // Function to parse the library name from otool output
