@@ -1,4 +1,5 @@
 #include "string.h"
+#include "stdio.h"
 
 char* parse_token_from_http_response(char *http_response) {
     // FIXME
