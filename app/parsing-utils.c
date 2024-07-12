@@ -17,10 +17,10 @@ char* parse_token_from_http_response(char *http_response) {
     // - if (key == "") break loop and return value;
 
     for (size_t i = 0; i < len; i++) {
-        char *curr_char = http_response[i];
+        char curr_char = http_response[i];
         // Match chars and increasing
         if (
-            curr_char == token_key[token_key_index] &&
+            strcmp(curr_char, token_key[token_key_index]) == 0 &&
             parsing_token != -1
         ) {
             matched_key_indexes++;
