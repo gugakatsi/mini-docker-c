@@ -2,13 +2,55 @@
 #include "stdio.h"
 
 char* parse_token_from_http_response(char *http_response) {
-    // FIXME
+    int token_key_index = 0;
+    int matched_key_indexes = 0; 
+    char* token_key = "\"token:\"";
+
+    int token_index = 0;
+    char* token;
     size_t len = strlen(http_response);
-    printf("Parsing token from response of length %zu\n", len);
+
+    int parsing_token = -1;
+    // statemachine way
+    // - find keyword "token:" -> if chars math token_key [i] 
+    // - start new state append
+    // - if (key == "") break loop and return value;
+
     for (size_t i = 0; i < len; i++) {
-        printf("Token Res at %zu = %c\n", i, http_response[i]);
+        char curr_char = http_response[i];
+        // Match chars and increasing
+        if (
+            curr_char == token_key[token_key_index] &&
+            parsing_token != -1
+        ) {
+            matched_key_indexes++;
+            token_key_index++;
+            if (matched_key_indexes == strlen(token_key)) 
+                parsing_token = 1;
+                printf("Found at %i", i);
+        }
+
+        // Failed to match cars -> reseting matching params
+        if (
+            parsing_token != 1 &&
+            curr_char != token_key[token_key_index] &&
+            parsing_token != -1 && 
+            token_key_index > 0
+        ) {
+            matched_key_indexes = 0;
+            token_key_index = 0;
+        }
+
+        if (parsing_token == 1 && curr_char != "\"") {
+            token[token_index] = curr_char;
+            token_index++;
+        } else if (parsing_token == 1 && curr_char == "\"") {
+            token[token_index] = "\0";
+            return token;
+        }
     }
-    return "TOKEN";
+
+    return NULL;
 }
 
 int parse_layers_from_http_into_list_map(char *http_response, char **layer_list, 
