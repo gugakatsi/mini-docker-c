@@ -3,9 +3,9 @@
 
 #include <curl/curl.h>
 
-int init_curl_global();
+int init_curl_globally();
 
-int cleanup_curl_global();
+int cleanup_curl_globally();
 
 char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token);
 

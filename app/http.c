@@ -5,11 +5,11 @@
 #include <string.h>
 #include <stdlib.h>
 
-int init_curl_global(CURL *curl) {
+int init_curl_globally() {
     curl_global_init(CURL_GLOBAL_ALL);
 }
 
-int cleanup_curl_global() {
+int cleanup_curl_globally() {
     curl_global_cleanup();
 }
 

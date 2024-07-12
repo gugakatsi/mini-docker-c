@@ -37,7 +37,7 @@ int untar_uncompress_into(char *tar_filename, char *tar_type) {
 char* get_tar_sys_command_for(char* tar_type) {
     if (strcmp(tar_type, LAYER_FTYPE_TAR) == 0) {
         return UNARCHIVE_TAR;
-    } else if (strcmp(tar_type, LAYER_FTYPE_TAR_GZIP) == 0) {
+    } else if (strcmp(tar_type, LAYER_FTYPE_TAR_GZ) == 0) {
         return UNARCHIVE_TAR_GZIP;
     }
     return NULL;
