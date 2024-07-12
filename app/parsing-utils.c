@@ -7,7 +7,8 @@ char* parse_token_from_http_response(char *http_response) {
     const char *token_key = "\"token\":";
 
     int token_index = 0;
-    char* token;
+    size_t initial_token_size = 5000; // Initial size
+    char *token = (char*) malloc(initial_token_size);
     size_t len = strlen(http_response);
 
     int parsing_token = -1;
