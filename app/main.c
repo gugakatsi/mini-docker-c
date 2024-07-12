@@ -282,6 +282,7 @@ int main(int argc, char *argv[]) {
     char* auth_post_fields = NULL;
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
     char* auth_token = parse_token_from_http_response(auth_res);
+    printf("Auth token %s\n", auth_token);
     // cleanup_curl_globally();
 
 	// Chroot

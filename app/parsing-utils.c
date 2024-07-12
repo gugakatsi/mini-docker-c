@@ -17,7 +17,7 @@ char* parse_token_from_http_response(char *http_response) {
     // - find keyword "token:" -> if chars math token_key [i] 
     // - start new state append
     // - if (key == "") break loop and return value;
-    printf("Size %i\n", 7 == (int) strlen(token_key));
+    // printf("Size %i\n", 7 == (int) strlen(token_key));
 
     for (size_t i = 0; i < len; i++) {
         char curr_char = http_response[i];
@@ -29,7 +29,7 @@ char* parse_token_from_http_response(char *http_response) {
             token_key_index++;
             if (matched_key_indexes == (int) strlen(token_key)) {
                 parsing_token = 1;
-                printf("Matched at str pos %i\n", i);
+                // printf("Matched at str pos %i\n", i);
             }
         } else if ( // Failed to match cars -> reseting matching params
             parsing_token == -1 &&
