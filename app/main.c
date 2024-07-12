@@ -276,6 +276,7 @@ int main(int argc, char *argv[]) {
     // printf("ARGV docker=exp %s", argv[3]);
     // Fetch auth token first
     CURL *curl;
+    init_curl_globally();
     char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
     char* auth_post_fields = get_auth_url_post_fields(DEFAULT_SERVICE, "alpine");
     char* auth_res = post_req_to_url(curl, auth_url, auth_post_fields, NULL);
