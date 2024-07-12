@@ -27,14 +27,14 @@ char* parse_token_from_http_response(char *http_response) {
             token_key_index++;
             if (matched_key_indexes == strlen(token_key)) 
                 parsing_token = 1;
-                printf("Found at %i \n", i);
+                printf("Found at %i \n matched %i", i, matched_key_indexes);
                 continue;
         }
 
         // Failed to match cars -> reseting matching params
         if (
             parsing_token == -1 &&
-            curr_char != token_key[token_key_index] &&
+            http_response[i] != token_key[token_key_index] &&
             token_key_index > 0
         ) {
             matched_key_indexes = 0;
