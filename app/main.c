@@ -351,6 +351,7 @@ int main(int argc, char *argv[]) {
 
     if (auth_res == NULL) {
         exit(errno);
+        
     }
 
     // Parse token and Fetch image manifest
