@@ -267,6 +267,73 @@ char* get_full_command_name(char *command) {
     return full_name;
 }
 
+struct MemoryStruct {
+    char *memory;
+    size_t size;
+};
+
+static size_t WriteMemoryCallback(void *contents, size_t size, size_t nmemb, void *userp) {
+    size_t realsize = size * nmemb;
+    struct MemoryStruct *mem = (struct MemoryStruct *)userp;
+
+    char *ptr = realloc(mem->memory, mem->size + realsize + 1);
+    if(ptr == NULL) {
+        printf("not enough memory (realloc returned NULL)\n");
+        return 0;
+    }
+
+    mem->memory = ptr;
+    memcpy(&(mem->memory[mem->size]), contents, realsize);
+    mem->size += realsize;
+    mem->memory[mem->size] = 0;
+
+    return realsize;
+}
+
+char* fetch_http_response(const char *url, const char *token) {
+    CURL *curl_handle;
+    CURLcode res;
+    struct MemoryStruct chunk;
+    struct curl_slist *headers = NULL;
+    char auth_header[512];
+
+    chunk.memory = malloc(1);  // initial allocation
+    chunk.size = 0;
+
+    if (!chunk.memory) {
+        printf("not enough memory (initial malloc failed)\n");
+        return NULL;
+    }
+
+    curl_global_init(CURL_GLOBAL_ALL);
+    curl_handle = curl_easy_init();
+
+    if(curl_handle) {
+        snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
+        headers = curl_slist_append(headers, auth_header);
+
+        curl_easy_setopt(curl_handle, CURLOPT_URL, url);
+        curl_easy_setopt(curl_handle, CURLOPT_HTTPHEADER, headers);
+        curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
+        curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, (void *)&chunk);
+
+        res = curl_easy_perform(curl_handle);
+
+        if(res != CURLE_OK) {
+            fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+            free(chunk.memory);
+            chunk.memory = NULL;
+        }
+
+        curl_easy_cleanup(curl_handle);
+        curl_slist_free_all(headers);
+    }
+
+    curl_global_cleanup();
+
+    return chunk.memory;
+}
+
 int main(int argc, char *argv[]) {
 	// Disable output buffering
 	setbuf(stdout, NULL);
@@ -289,7 +356,7 @@ int main(int argc, char *argv[]) {
     // Parse token and Fetch image manifest
     char* auth_token = parse_token_from_http_response(auth_res);
     char* manifest_url = get_manifest_url_for("alpine");
-    char* image_manifest_res = post_req_to_url(curl, manifest_url, NULL, auth_token);
+    char* image_manifest_res = post_req_to_url(manifest_url, auth_token);
 
     printf("\nToken auth %s\n", auth_token);
 
