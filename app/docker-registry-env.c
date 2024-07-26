@@ -30,7 +30,7 @@ char* get_auth_url_for(char* service, char* image_name) {
 char* get_auth_url_post_fields(char* service, char* image_name) {
     char* fields = concat("service=", service, "&scope=repository:library/", image_name);
     fields = concat(fields, ":pull", "", "");
-    fields = concat(fields, "&client_id=", "codecrafters_gugakatsi", "");
+    fields = concat(fields, "&user_id=", "codecrafters_gugakatsi", "");
     return fields;
 }
 

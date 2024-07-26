@@ -312,6 +312,7 @@ char* fetch_http_response(const char *url, const char *token) {
         if (token) {
             snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
             headers = curl_slist_append(headers, auth_header);
+            printf("Using Authorization Header: %s\n", auth_header);
         }
         
         curl_easy_setopt(curl_handle, CURLOPT_URL, url);
@@ -363,7 +364,7 @@ int main(int argc, char *argv[]) {
 
     printf("\nToken auth %s\n", auth_token);
     printf("\nAut hres %s\n", auth_res);
-    
+
 
     if (image_manifest_res == NULL) {
         exit(errno);
