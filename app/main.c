@@ -363,6 +363,7 @@ int main(int argc, char *argv[]) {
 
     printf("\nToken auth %s\n", auth_token);
     printf("\nAut hres %s\n", auth_res);
+    
 
     if (image_manifest_res == NULL) {
         exit(errno);
