@@ -39,7 +39,7 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
 
         curl_easy_setopt(curl, CURLOPT_URL, url);
         if (token) {
-            char bearer_token[256];
+            char bearer_token[4096];
             snprintf(bearer_token, sizeof(bearer_token), "Authorization: Bearer %s", token);
 
             // Append the complete header string
