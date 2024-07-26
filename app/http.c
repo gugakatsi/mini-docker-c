@@ -34,7 +34,7 @@ char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
     curl = curl_easy_init();
     if (curl) {
         struct curl_slist *headers = NULL;
-        char bearer_token[256];
+        char bearer_token[4096];
         char *response = NULL;
 
         curl_easy_setopt(curl, CURLOPT_URL, url);
