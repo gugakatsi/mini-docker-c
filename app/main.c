@@ -295,7 +295,7 @@ char* fetch_http_response(const char *url, const char *token) {
     CURLcode res;
     struct MemoryStruct chunk;
     struct curl_slist *headers = NULL;
-    char auth_header[512];
+    char auth_header[2048];
 
     chunk.memory = malloc(1);  // initial allocation
     chunk.size = 0;
