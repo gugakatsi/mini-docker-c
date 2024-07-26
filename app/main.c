@@ -309,9 +309,11 @@ char* fetch_http_response(const char *url, const char *token) {
     curl_handle = curl_easy_init();
 
     if(curl_handle) {
-        snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
-        headers = curl_slist_append(headers, auth_header);
-
+        if (token) {
+            snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
+            headers = curl_slist_append(headers, auth_header);
+        }
+        
         curl_easy_setopt(curl_handle, CURLOPT_URL, url);
         curl_easy_setopt(curl_handle, CURLOPT_HTTPHEADER, headers);
         curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
