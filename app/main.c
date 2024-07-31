@@ -305,11 +305,12 @@ int main(int argc, char *argv[]) {
     char *layer_ftype_list[MAX_LAYERS];
     int image_manifest = fetch_image_manifest("alpine", "latest", 
         auth_token, layer_list, layer_ftype_list);
-    
+
     if (image_manifest != -1) {
         download_image_layers("alpine", layer_list, layer_ftype_list, "./", auth_token);
         extract_image_layers(layer_list, layer_ftype_list, "./");
     }
+    // 
 
     // change namespace
     if (unshare(CLONE_NEWPID) == -1) {
