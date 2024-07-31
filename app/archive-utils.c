@@ -5,8 +5,9 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/wait.h>
 
-int untar_uncompress_into(char *tar_filename, char *tar_type) {
+int untar_uncompress_into(char *tar_filename, const char *tar_type) {
     // Make a copy of tar_type because strtok modifies the string
     char *sys_command = strdup(tar_type);
     if (sys_command == NULL) {
