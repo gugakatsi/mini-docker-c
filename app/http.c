@@ -15,82 +15,154 @@ int cleanup_curl_globally() {
     return 0;
 }
 
-static size_t write_callback(void *data, size_t size, size_t nmemb, void *userp) {
+// static size_t write_to_disk_callback() {}
+
+// Write callback function to save data to a file
+size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream) {
+    size_t written = fwrite(ptr, size, nmemb, stream);
+    return written;
+}
+
+// Function to download a Docker blob file
+int download_file(const char *url, const char *token, const char *output_file) {
+    CURL *curl;
+    FILE *fp;
+    CURLcode res;
+
+    // Initialize libcurl
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+    curl = curl_easy_init();
+
+    if (curl) {
+        // Set the URL
+        curl_easy_setopt(curl, CURLOPT_URL, url);
+
+        // Set the Authorization header
+        struct curl_slist *headers = NULL;
+        char auth_header[4096];
+        snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
+        headers = curl_slist_append(headers, auth_header);
+        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+
+        // Open the file to save the blob
+        fp = fopen(output_file, "wb");
+        if (fp == NULL) {
+            fprintf(stderr, "Failed to open file %s for writing\n", output_file);
+            curl_easy_cleanup(curl);
+            curl_global_cleanup();
+            return 1;
+        }
+
+        // Enable verbose output for debugging
+        curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
+
+        // Set the write callback function
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
+
+        // Perform the request
+        res = curl_easy_perform(curl);
+        if (res != CURLE_OK) {
+            fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+            fclose(fp);
+            curl_easy_cleanup(curl);
+            curl_global_cleanup();
+            return 1;
+        }
+
+        // Clean up
+        fclose(fp);
+        curl_easy_cleanup(curl);
+        curl_slist_free_all(headers);
+    }
+
+    // Clean up libcurl
+    curl_global_cleanup();
+
+    return 0;
+}
+
+struct MemoryStruct {
+    char *memory;
+    size_t size;
+};
+
+static size_t WriteMemoryCallback(void *contents, size_t size, size_t nmemb, void *userp) {
     size_t realsize = size * nmemb;
-    char *response = *((char **)userp);
-    size_t old_length = response ? strlen(response) : 0;
-    response = realloc(response, old_length + realsize + 1);
-    if (response == NULL) {
-        fprintf(stderr, "Not enough memory (realloc returned NULL)\n");
+    struct MemoryStruct *mem = (struct MemoryStruct *)userp;
+
+    char *ptr = realloc(mem->memory, mem->size + realsize + 1);
+    if(ptr == NULL) {
+        printf("not enough memory (realloc returned NULL)\n");
         return 0;
     }
-    memcpy(&(response[old_length]), data, realsize);
-    response[old_length + realsize] = '\0';
-    *((char **)userp) = response;
+
+    mem->memory = ptr;
+    memcpy(&(mem->memory[mem->size]), contents, realsize);
+    mem->size += realsize;
+    mem->memory[mem->size] = 0;
+
     return realsize;
 }
 
-char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token) {
-    curl = curl_easy_init();
-    if (curl) {
-        struct curl_slist *headers = NULL;
-        char bearer_token[4096];
-        char *response = NULL;
+char* fetch_http_response(const char *url, const char *accept_content, const char *token) {
+    CURL *curl_handle;
+    CURLcode res;
+    struct MemoryStruct chunk;
+    struct curl_slist *headers = NULL;
+    char auth_header[4096];
 
-        curl_easy_setopt(curl, CURLOPT_URL, url);
-        if (token) {
-            char bearer_token[4096];
-            snprintf(bearer_token, sizeof(bearer_token), "Authorization: Bearer %s", token);
+    chunk.memory = malloc(1);  // initial allocation
+    chunk.size = 0;
 
-            // Append the complete header string
-            headers = curl_slist_append(headers, bearer_token);
-
-            // Set other required headers if needed
-            headers = curl_slist_append(headers, "Content-Type: application/json");
-            headers = curl_slist_append(headers, "Accept: application/vnd.docker.distribution.manifest.v2+json");
-
-            // Set the custom headers for the request
-            curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
-        }
-        if (post_fields != NULL) {
-            curl_easy_setopt(curl, CURLOPT_POSTFIELDS, post_fields);
-            printf("Post fields: %s\n", post_fields);  // Debug output
-        }
-        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_callback);
-        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-
-        CURLcode res = curl_easy_perform(curl);
-
-        char *effective_url;
-        curl_easy_getinfo(curl, CURLINFO_EFFECTIVE_URL, &effective_url);
-        printf("Final URL: %s\n", effective_url);
-        
-        if (res != CURLE_OK) {
-            fprintf(stderr, "curl_easy_perform() failed: %s\n",
-              curl_easy_strerror(res));   
-            if (headers) curl_slist_free_all(headers);
-            curl_easy_cleanup(curl);
-            free(response);
-            return NULL;
-        }
-
-        // printf("Res from post: %s\n", response ? response : "No response");
-
-        if (headers) curl_slist_free_all(headers);
-        curl_easy_cleanup(curl);
-        return response;
+    if (!chunk.memory) {
+        fprintf(stderr, "not enough memory (initial malloc failed)\n");
+        return NULL;
     }
 
+    curl_global_init(CURL_GLOBAL_ALL);
+    curl_handle = curl_easy_init();
 
-    curl_easy_cleanup(curl);
-    return NULL;
-}
+    if(curl_handle) {
+        if (token) {
+            snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
+            headers = curl_slist_append(headers, auth_header);
+            printf("Using Authorization Header: %s\n", auth_header);
+        }
+        if (accept_content) {
+            char accept_header[256]; // Renamed to avoid shadowing
+            snprintf(accept_header, sizeof(accept_header), "Accept: %s", accept_content);
+            headers = curl_slist_append(headers, accept_header);
+        }
+        if (token || accept_content) { 
+            curl_easy_setopt(curl_handle, CURLOPT_HTTPHEADER, headers); 
+        }
+        
+        curl_easy_setopt(curl_handle, CURLOPT_URL, url);
+        printf("REQ URL SENT %s\n\n", url);
+        curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, "curl/7.88.1");
+        curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
+        curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, (void *)&chunk);
+        curl_easy_setopt(curl_handle, CURLOPT_VERBOSE, 1L); // Enable verbose output for debugging
 
-char* get_req_to_url(char *url) {}
+        res = curl_easy_perform(curl_handle);
 
-static size_t write_to_disk_callback(char *data, size_t n, size_t l, int *left) {}
+        if(res != CURLE_OK) {
+            fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
+            free(chunk.memory);
+            chunk.memory = NULL;
+        } else {
+            printf("Response Received:\n%s\n", chunk.memory);
+        }
 
-#define MAX_PARALLEL 10
-int download_files(char **layers, char *token) {
-    return 0;
+        curl_easy_cleanup(curl_handle);
+        curl_slist_free_all(headers);
+    } else {
+        fprintf(stderr, "Error initializing curl\n");
+    }
+
+    curl_global_cleanup();
+
+    return chunk.memory;
 }

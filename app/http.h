@@ -7,8 +7,6 @@ int init_curl_globally();
 
 int cleanup_curl_globally();
 
-char* post_req_to_url(CURL *curl, char *url, char* post_fields, char* token);
+char* fetch_http_response(const char *url, const char *accept_content, const char *token);
 
-char* get_req_to_url(char *url);
-
-int download_files(char **layers, char *token);
+int download_file(const char *url, const char *token, const char *output_file);

@@ -13,7 +13,7 @@ char* get_auth_url_for(char* service, char* image_name);
 
 char* get_auth_url_post_fields(char* service, char* image_name);
 
-char* get_manifest_url_for(char* image_name);
+char* get_manifest_url_for(char* image_name, char* image_version);
 
 char* get_manifest_url_post_fields(char* image_name, char* token);
 

@@ -7,8 +7,10 @@
 #include <string.h>
 
 int untar_uncompress_into(char *tar_filename, char *tar_type) {
-    char *sys_command = get_tar_sys_command_for(tar_type);
+    // Make a copy of tar_type because strtok modifies the string
+    char *sys_command = strdup(tar_type);
     if (sys_command == NULL) {
+        perror("strdup failed");
         return -1;
     }
 
@@ -26,11 +28,33 @@ int untar_uncompress_into(char *tar_filename, char *tar_type) {
     options[i++] = tar_filename;
     options[i] = NULL; // Null-terminate the array
 
-    if (execvp(options[0], options) == -1) {
-        perror("execvp failed");
-        exit(errno);
+    // Fork a new process to execute the command
+    pid_t pid = fork();
+    if (pid == -1) {
+        perror("fork failed");
+        free(sys_command);
+        return -1;
+    } else if (pid == 0) {
+        // Child process: execute the command
+        if (execvp(options[0], options) == -1) {
+            printf("Dir %s\n", tar_type);
+            perror("execvp failed");
+            exit(errno);
+        }
+    } else {
+        // Parent process: wait for the child to finish
+        int status;
+        waitpid(pid, &status, 0);
+        if (status != 0) {
+            fprintf(stderr, "Command failed with status %d\n", status);
+            free(sys_command);
+            return -1;
+        }
     }
-    
+
+    printf("Untarred successfully %s\n", tar_filename);
+
+    free(sys_command);
     return 0;
 }
 

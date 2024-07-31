@@ -15,6 +15,7 @@
 #include <sched.h>
 
 #include "http.h"
+#include "docker-registry.h"
 #include "docker-registry-env.h"
 #include "archive-utils.h"
 #include "parsing-utils.h"
@@ -267,111 +268,12 @@ char* get_full_command_name(char *command) {
     return full_name;
 }
 
-struct MemoryStruct {
-    char *memory;
-    size_t size;
-};
-
-static size_t WriteMemoryCallback(void *contents, size_t size, size_t nmemb, void *userp) {
-    size_t realsize = size * nmemb;
-    struct MemoryStruct *mem = (struct MemoryStruct *)userp;
-
-    char *ptr = realloc(mem->memory, mem->size + realsize + 1);
-    if(ptr == NULL) {
-        printf("not enough memory (realloc returned NULL)\n");
-        return 0;
-    }
-
-    mem->memory = ptr;
-    memcpy(&(mem->memory[mem->size]), contents, realsize);
-    mem->size += realsize;
-    mem->memory[mem->size] = 0;
-
-    return realsize;
-}
-
-char* fetch_http_response(const char *url, const char *token) {
-    CURL *curl_handle;
-    CURLcode res;
-    struct MemoryStruct chunk;
-    struct curl_slist *headers = NULL;
-    char auth_header[4096];
-
-    chunk.memory = malloc(1);  // initial allocation
-    chunk.size = 0;
-
-    if (!chunk.memory) {
-        printf("not enough memory (initial malloc failed)\n");
-        return NULL;
-    }
-
-    curl_global_init(CURL_GLOBAL_ALL);
-    curl_handle = curl_easy_init();
-
-    if(curl_handle) {
-        if (token) {
-            snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
-            headers = curl_slist_append(headers, auth_header);
-            printf("Using Authorization Header: %s\n", auth_header);
-        }
-        
-        curl_easy_setopt(curl_handle, CURLOPT_URL, url);
-        curl_easy_setopt(curl_handle, CURLOPT_HTTPHEADER, headers);
-        curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
-        curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, (void *)&chunk);
-
-        res = curl_easy_perform(curl_handle);
-
-        if(res != CURLE_OK) {
-            fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
-            free(chunk.memory);
-            chunk.memory = NULL;
-        }
-
-        curl_easy_cleanup(curl_handle);
-        curl_slist_free_all(headers);
-    }
-
-    curl_global_cleanup();
-
-    return chunk.memory;
-}
-
 int main(int argc, char *argv[]) {
 	// Disable output buffering
 	setbuf(stdout, NULL);
 
 	// command and child pid proc 
 	char *command = argv[3];
-
-    // printf("ARGV docker=exp %s", argv[3]);
-    // Fetch auth token first
-    CURL *curl;
-    init_curl_globally();
-    char* auth_url = get_auth_url_for(DEFAULT_SERVICE, "alpine");
-    char* auth_post_fields = NULL;
-    char* auth_res = fetch_http_response(auth_url, NULL);
-
-    if (auth_res == NULL) {
-        exit(errno);
-        
-    }
-
-    // Parse token and Fetch image manifest
-    char* auth_token = parse_token_from_http_response(auth_res);
-    char* manifest_url = get_manifest_url_for("alpine");
-    char* image_manifest_res = post_req_to_url(curl, manifest_url, NULL, auth_token);
-
-    printf("\nToken auth %s\n", auth_token);
-    printf("\nAut hres %s\n", auth_res);
-
-
-    if (image_manifest_res == NULL) {
-        exit(errno);
-    }
-    printf("Image manifest %s", image_manifest_res);
-
-    cleanup_curl_globally();
 
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
@@ -396,12 +298,18 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // for (int i = 0; deps_array[i] != NULL; i++) free(deps_array[i]);
-    // free(deps_array);
-    // }
+    // Fetch/Extract image layers
+    char *auth_token = authorize("alpine", NULL);
 
-    // chdir("/");
-    // printf("chdir-ed");
+    char *layer_list[MAX_LAYERS];
+    char *layer_ftype_list[MAX_LAYERS];
+    int image_manifest = fetch_image_manifest("alpine", "latest", 
+        auth_token, layer_list, layer_ftype_list);
+    
+    if (image_manifest != -1) {
+        download_image_layers("alpine", layer_list, layer_ftype_list, "./", auth_token);
+        extract_image_layers(layer_list, layer_ftype_list, "./");
+    }
 
     // change namespace
     if (unshare(CLONE_NEWPID) == -1) {
