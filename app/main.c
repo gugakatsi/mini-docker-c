@@ -298,30 +298,6 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Test http request
-    CURL *curl;
-    CURLcode res;
-
-    // Initialize curl
-    curl = curl_easy_init();
-    if(curl) {
-        // Set URL
-        curl_easy_setopt(curl, CURLOPT_URL, "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull&client_id=codecrafters_gugakatsi");
-        
-        // Perform the request
-        res = curl_easy_perform(curl);
-        
-        // Check for errors
-        if(res != CURLE_OK) {
-            fprintf(stderr, "curl_easy_perform() failed: %s\n", curl_easy_strerror(res));
-        } else {
-            printf("Request successful\n");
-        }
-
-        // Clean up
-        curl_easy_cleanup(curl);
-    }
-    
     // Fetch/Extract image layers
     char *auth_token = authorize("alpine", NULL);
 
