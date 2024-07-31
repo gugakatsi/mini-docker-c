@@ -301,14 +301,14 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Fetch/Extract image layers
+    // Fetch/Extract image-manifest layers
     char *auth_token = authorize(image, NULL);
 
     char *layer_list[MAX_LAYERS];
     char *layer_ftype_list[MAX_LAYERS];
     int image_manifest = fetch_image_manifest(image, "latest", 
         auth_token, layer_list, layer_ftype_list);
-    
+
     if (image_manifest != -1) {
         download_image_layers(image, layer_list, layer_ftype_list, "./", auth_token);
         extract_image_layers(layer_list, layer_ftype_list, "./");
