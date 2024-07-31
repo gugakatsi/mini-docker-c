@@ -275,6 +275,8 @@ int main(int argc, char *argv[]) {
 	// command and child pid proc 
 	char *command = argv[3];
 
+    printf("Command received %s", command);
+
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
 	// char **deps_array = list_shared_libraries(full_command_name);
