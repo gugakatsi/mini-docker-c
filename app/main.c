@@ -273,9 +273,10 @@ int main(int argc, char *argv[]) {
 	setbuf(stdout, NULL);
 
 	// command and child pid proc 
+    char *image = argv[2];
 	char *command = argv[3];
 
-    printf("Command received %s", command);
+    printf("Command received %s\n", image);
 
 	// Chroot
     char *full_command_name = get_full_command_name(argv[4]);
