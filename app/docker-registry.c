@@ -78,6 +78,8 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
             token, 
             sha_ex
         );
+        
+        printf("Probably did download\n");
     }
 }
 
