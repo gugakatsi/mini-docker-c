@@ -325,9 +325,9 @@ int main(int argc, char *argv[]) {
 
     printf("pid namespace");
     // change namespace
-    if (unshare(CLONE_NEWPID) == -1) {
-        exit(errno);
-    }
+    // if (unshare(CLONE_NEWPID) == -1) {
+    //     exit(errno);
+    // }
 
 	// Child proc
 	int child_pid = fork();
