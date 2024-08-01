@@ -58,6 +58,7 @@ int fetch_image_manifest(char* image,
 }
 
 int download_image_layers(char *image, char **layers, char **layer_types, char *dir, char *token) {
+    printf("Downloaiding...\n");
     // 1. Iterate 
     // 2.   Get layer url
     // 3.   Fetch layer blob
