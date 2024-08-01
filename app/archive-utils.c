@@ -15,6 +15,12 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
         return -1;
     }
 
+    FILE *file = fopen(tar_filename, "rb");
+    if (file == NULL) {
+        perror("Error opening file");
+        // continue;
+    }
+
     // Split the sys_command into the command and its options
     char *command = strtok(sys_command, " ");
     char *options[10];
