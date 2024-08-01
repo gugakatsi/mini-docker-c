@@ -7,7 +7,24 @@
 #include <string.h>
 #include <sys/wait.h>
 
-int untar_uncompress_into(char *tar_filename, const char *tar_type) {
+// Function to ensure a directory exists
+void ensure_directory_exists(const char *dir) {
+    struct stat st;
+    if (stat(dir, &st) != 0) {
+        if (mkdir(dir, 0755) != 0) {
+            perror("Error creating directory");
+            exit(EXIT_FAILURE);
+        }
+    } else if (!S_ISDIR(st.st_mode)) {
+        fprintf(stderr, "%s is not a directory\n", dir);
+        exit(EXIT_FAILURE);
+    }
+}
+
+int untar_uncompress_into(const char *tar_filename, const char *tar_type, const char *dir) {
+    // Ensure the directory exists
+    ensure_directory_exists(dir);
+
     // Make a copy of tar_type because strtok modifies the string
     char *sys_command = strdup(tar_type);
     if (sys_command == NULL) {
@@ -15,13 +32,7 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
         return -1;
     }
 
-    FILE *file = fopen(tar_filename, "rb");
-    if (file == NULL) {
-        perror("Error opening file");
-        // continue;
-    }
-
-    // Split the sys_command into the command and its options
+    // Modify the command to include the target directory for extraction
     char *command = strtok(sys_command, " ");
     char *options[10];
     int i = 0;
@@ -31,8 +42,10 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
         command = strtok(NULL, " ");
     }
 
-    // Append tar_filename to options
-    options[i++] = tar_filename;
+    // Add the extraction target directory to options
+    options[i++] = "-C";
+    options[i++] = (char *)dir; // Directory to extract into
+    options[i++] = tar_filename; // Tar file name
     options[i] = NULL; // Null-terminate the array
 
     // Fork a new process to execute the command
@@ -44,7 +57,6 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
     } else if (pid == 0) {
         // Child process: execute the command
         if (execvp(options[0], options) == -1) {
-            printf("opt %s opts %s\n", options[0], options);
             perror("execvp failed");
             exit(errno);
         }
@@ -59,7 +71,7 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
         }
     }
 
-    printf("Untarred successfully %s\n", tar_filename);
+    printf("Untarred successfully %s into %s\n", tar_filename, dir);
 
     free(sys_command);
     return 0;

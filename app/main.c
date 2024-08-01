@@ -287,13 +287,26 @@ int main(int argc, char *argv[]) {
     // display_deps_array(deps_array);
 
     char *temp_dir = "./temp132";
+
+    // Fetch/Extract image-manifest layers
+    char *auth_token = authorize(image, NULL);
+
+    char *layer_list[MAX_LAYERS];
+    char *layer_ftype_list[MAX_LAYERS];
+    int image_manifest = fetch_image_manifest(image, "latest", 
+        auth_token, layer_list, layer_ftype_list);
+
+    printf("Image manifest ==\n %i", image_manifest);
+    if (image_manifest != -1) {
+        download_image_layers(image, layer_list, layer_ftype_list, temp_dir, auth_token);
+        extract_image_layers(layer_list, layer_ftype_list, temp_dir);
+    }
+    
+    // 
     if (make_temp_chroot_dir(temp_dir) == 0) {  
         // printf("copie-ed %s", deps_array[0]);
         // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
-        // copy_required_files(argv[3], NULL, temp_dir);
-        copy_required_files("/bin", NULL, temp_dir);
-        copy_required_files("/lib", NULL, temp_dir);
-        copy_required_files("/lib64", NULL, temp_dir);  
+        // copy_required_files(argv[3], NULL, temp_dir);  
 
         copy_required_files("/etc/ssl/certs/ca-certificates.crt", NULL, temp_dir);
         copy_required_files("/etc/resolv.conf", NULL, temp_dir);
@@ -313,27 +326,11 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Fetch/Extract image-manifest layers
-    char *auth_token = authorize(image, NULL);
-
-    char *layer_list[MAX_LAYERS];
-    char *layer_ftype_list[MAX_LAYERS];
-    int image_manifest = fetch_image_manifest(image, "latest", 
-        auth_token, layer_list, layer_ftype_list);
-
-    printf("Image manifest ==\n %i", image_manifest);
-
-    if (image_manifest != -1) {
-        download_image_layers(image, layer_list, layer_ftype_list, "./", auth_token);
-        extract_image_layers(layer_list, layer_ftype_list, "./");
-    }
-    // 
-
-    printf("pid namespace");
+    printf("pid namespace\n");
     // change namespace
-    // if (unshare(CLONE_NEWPID) == -1) {
-    //     exit(errno);
-    // }
+    if (unshare(CLONE_NEWPID) == -1) {
+        exit(errno);
+    }
 
 	// Child proc
 	int child_pid = fork();
