@@ -26,18 +26,15 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
     ensure_directory_exists(dir);
 
     // Allocate memory for the command string
-    size_t cmd_len = strlen(tar_type) + strlen(tar_filename) + strlen(dir) + 50;
+    size_t cmd_len = strlen(tar_type) + strlen(tar_filename) + strlen(dir) + 100; // Added space for redirection
     char *cmd = (char *)malloc(cmd_len);
     if (cmd == NULL) {
         perror("Error allocating memory for command");
         return -1;
     }
 
-    // Construct the command string
-    snprintf(cmd, cmd_len, "%s %s -C %s", tar_type, tar_filename, dir);
-
-    // Print the constructed command
-    // printf("Executing command: %s\n", cmd);
+    // Construct the command string with redirection to /dev/null
+    snprintf(cmd, cmd_len, "%s %s -C %s > /dev/null 2>&1", tar_type, tar_filename, dir);
 
     // Execute the command
     int result = system(cmd);
