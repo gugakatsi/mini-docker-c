@@ -78,6 +78,23 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
             token, 
             sha_ex
         );
+
+        FILE *file = fopen(sha_ex, "rb");
+        if (file == NULL) {
+            perror("Error opening file");
+            continue;
+        }
+
+        fseek(file, 0, SEEK_END);
+        long file_size = ftell(file);
+        fclose(file);
+
+        if (file_size <= 0) {
+            fprintf(stderr, "File %s is empty or error occurred during download\n", sha_ex);
+            continue;  // or break if you want to stop on failure
+        }
+
+        printf("Successfully downloaded file: %s (Size: %ld bytes)\n", sha_ex, file_size);
     }
 
     printf("Probably did download all\n");
