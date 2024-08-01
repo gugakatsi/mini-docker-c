@@ -53,7 +53,7 @@ int fetch_image_manifest(char* image,
         return 0;
     }
     
-    return -1;
+    return 0;
 }
 
 int download_image_layers(char *image, char **layers, char **layer_types, char *dir, char *token) {
