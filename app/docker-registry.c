@@ -64,7 +64,8 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
     // 3.   Fetch layer blob
     // 4.   Save on disk <filename> 
     for (int i = 0; i < MAX_LAYERS && layers[i] != NULL; i++) {
-        printf("Index %i\n layer");
+        printf("Index %i\n layer\n", i);
+        printf("trieng\n");
 
         // if (!layers[i]) {
         //     printf("No more layers to fetch\n");
