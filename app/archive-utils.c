@@ -32,7 +32,7 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
         return -1;
     }
 
-    // Modify the command to include the target directory for extraction
+    // Split the sys_command into the command and its options
     char *command = strtok(sys_command, " ");
     char *options[10];
     int i = 0;
@@ -42,7 +42,14 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
         command = strtok(NULL, " ");
     }
 
-    // Add the extraction target directory to options
+    // Ensure there is space for the options
+    if (i + 3 >= sizeof(options) / sizeof(options[0])) {
+        fprintf(stderr, "Too many options\n");
+        free(sys_command);
+        return -1;
+    }
+
+    // Append "-C" and the target directory to options
     options[i++] = "-C";
     options[i++] = (char *)dir; // Directory to extract into
     options[i++] = tar_filename; // Tar file name
