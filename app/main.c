@@ -288,7 +288,12 @@ int main(int argc, char *argv[]) {
     if (make_temp_chroot_dir(temp_dir) == 0) {  
         // printf("copie-ed %s", deps_array[0]);
         // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
-        copy_required_files(argv[3], NULL, temp_dir);
+        // copy_required_files(argv[3], NULL, temp_dir);
+        copy_required_files("/etc/resolv.conf", NULL, temp_dir);
+        // Bind mount /dev, /proc, /sys
+        system("mount --bind /dev ./temp132/dev");
+        system("mount --bind /proc ./temp132/proc");
+        system("mount --bind /sys ./temp132/sys");
 
         if (chroot_into(temp_dir) == 0) {
             // Change directory inside chroot
@@ -316,9 +321,9 @@ int main(int argc, char *argv[]) {
     // 
 
     // change namespace
-    if (unshare(CLONE_NEWPID) == -1) {
-        exit(errno);
-    }
+    // if (unshare(CLONE_NEWPID) == -1) {
+    //     exit(errno);
+    // }
 
 	// Child proc
 	int child_pid = fork();
