@@ -44,7 +44,7 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
     } else if (pid == 0) {
         // Child process: execute the command
         if (execvp(options[0], options) == -1) {
-            printf("Dir %s\n", tar_type);
+            printf("opt %s opts %s\n", options[0], options);
             perror("execvp failed");
             exit(errno);
         }
