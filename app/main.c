@@ -279,11 +279,11 @@ int main(int argc, char *argv[]) {
     printf("Command received %s\n", image);
 
 	// Chroot
-    char *full_command_name = get_full_command_name(argv[4]);
-	// char **deps_array = list_shared_libraries(full_command_name);
-    // printf("Error? %s | and deps %s|", argv[4], deps_array[0]);
-    // if (true) {
-        // display_deps_array(deps_array);
+    char *full_command_name = get_full_command_name("/bin/tar");
+	char **deps_array = list_shared_libraries(full_command_name);
+    printf("Error? %s | and deps %s|", "/bin/tar", deps_array[0]);
+    display_deps_array(deps_array);
+
     char *temp_dir = "./temp132";
     if (make_temp_chroot_dir(temp_dir) == 0) {  
         // printf("copie-ed %s", deps_array[0]);
