@@ -278,7 +278,7 @@ int main(int argc, char *argv[]) {
     char *image = argv[2];
 	char *command = argv[3];
 
-    printf("Command received %s\n", image);
+    // printf("Command received %s\n", image);
 
 	// Chroot
     char *full_command_name = get_full_command_name("tar");
@@ -300,7 +300,7 @@ int main(int argc, char *argv[]) {
     int image_manifest = fetch_image_manifest(image, "latest", 
         auth_token, layer_list, layer_ftype_list);
 
-    printf("Image manifest ==\n %i", image_manifest);
+    // printf("Image manifest ==\n %i", image_manifest);
     if (image_manifest != -1) {
         download_image_layers(image, layer_list, layer_ftype_list, temp_dir, auth_token);
         extract_image_layers(layer_list, layer_ftype_list, temp_dir);
