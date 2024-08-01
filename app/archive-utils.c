@@ -48,6 +48,17 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
     options[i++] = tar_filename; // Tar file name
     options[i] = NULL; // Null-terminate the array
 
+    // Construct the command string for printing
+    char cmd_str[1024];
+    size_t cmd_str_len = 0;
+    for (int j = 0; j < i; j++) {
+        cmd_str_len += snprintf(cmd_str + cmd_str_len, sizeof(cmd_str) - cmd_str_len, "%s ", options[j]);
+    }
+    cmd_str[cmd_str_len - 1] = '\0'; // Remove the trailing space
+
+    // Print the constructed command
+    printf("Executing command: %s\n", cmd_str);
+
     // Fork a new process to execute the command
     pid_t pid = fork();
     if (pid == -1) {

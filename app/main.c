@@ -288,6 +288,7 @@ int main(int argc, char *argv[]) {
 
     char *temp_dir = "./temp132";
     if (make_temp_chroot_dir(temp_dir) == 0) {  
+        printf("no dir");
         exit(errno);
     }
 
