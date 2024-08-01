@@ -282,8 +282,8 @@ int main(int argc, char *argv[]) {
 
 	// Chroot
     char *full_command_name = get_full_command_name("tar");
-	char **deps_array = list_shared_libraries(full_command_name);
-    printf("Error? %s | and deps %s|", "tar", deps_array[0]);
+	// char **deps_array = list_shared_libraries(full_command_name);
+    // printf("Error? %s | and deps %s|", "tar", deps_array[0]);
     // display_deps_array(deps_array);
 
     char *temp_dir = "./temp132";
@@ -291,7 +291,7 @@ int main(int argc, char *argv[]) {
         // printf("copie-ed %s", deps_array[0]);
         // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
         // copy_required_files(argv[3], NULL, temp_dir);
-        copy_required_files("/bin/tar", deps_array, temp_dir);
+        copy_required_files("/bin/tar", NULL, temp_dir);
         copy_required_files("/etc/ssl/certs/ca-certificates.crt", NULL, temp_dir);
         copy_required_files("/etc/resolv.conf", NULL, temp_dir);
         // Bind mount /dev, /proc, /sys
