@@ -50,6 +50,7 @@ int fetch_image_manifest(char* image,
         for (int i = 0; i < MAX_LAYERS && layer_list[i] != NULL; i++) {
             printf("Digest: %s, MediaType: %s\n", layer_list[i], get_tar_type(layer_ftype_list[i]));
         }
+        printf("Returning 0\n");
         return 0;
     }
     

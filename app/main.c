@@ -314,7 +314,7 @@ int main(int argc, char *argv[]) {
     char *layer_ftype_list[MAX_LAYERS];
     int image_manifest = fetch_image_manifest(image, "latest", 
         auth_token, layer_list, layer_ftype_list);
-
+    
     printf("Image manifest ==\n %i", image_manifest);
 
     if (image_manifest != -1) {
