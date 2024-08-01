@@ -17,16 +17,10 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
 
     // Split the sys_command into the command and its options
     char *command = strtok(sys_command, " ");
-    if (command == NULL) {
-        fprintf(stderr, "Invalid command format\n");
-        free(sys_command);
-        return -1;
-    }
-
-    char *options[11]; // One more slot for tar_filename
+    char *options[10];
     int i = 0;
 
-    while (command != NULL && i < 10) {
+    while (command != NULL) {
         options[i++] = command;
         command = strtok(NULL, " ");
     }
@@ -44,20 +38,16 @@ int untar_uncompress_into(char *tar_filename, const char *tar_type) {
     } else if (pid == 0) {
         // Child process: execute the command
         if (execvp(options[0], options) == -1) {
-            fprintf(stderr, "Command: %s\n", options[0]);
+            printf("Dir %s\n", tar_type);
             perror("execvp failed");
-            exit(EXIT_FAILURE);
+            exit(errno);
         }
     } else {
         // Parent process: wait for the child to finish
         int status;
-        if (waitpid(pid, &status, 0) == -1) {
-            perror("waitpid failed");
-            free(sys_command);
-            return -1;
-        }
-        if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-            fprintf(stderr, "Command failed with status %d\n", WEXITSTATUS(status));
+        waitpid(pid, &status, 0);
+        if (status != 0) {
+            fprintf(stderr, "Command failed with status %d\n", status);
             free(sys_command);
             return -1;
         }
