@@ -78,9 +78,10 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
             token, 
             sha_ex
         );
-        
-        printf("Probably did download\n");
     }
+
+    printf("Probably did download all\n");
+    return 0;
 }
 
 int extract_image_layers(char **layers, char **layer_types, char *dir) {
