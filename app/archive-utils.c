@@ -9,16 +9,17 @@
 
 // Function to ensure a directory exists
 void ensure_directory_exists(const char *dir) {
-    struct stat st;
-    if (stat(dir, &st) != 0) {
-        if (mkdir(dir, 0755) != 0) {
-            perror("Error creating directory");
-            exit(EXIT_FAILURE);
-        }
-    } else if (!S_ISDIR(st.st_mode)) {
-        fprintf(stderr, "%s is not a directory\n", dir);
-        exit(EXIT_FAILURE);
-    }
+    // struct stat st;
+    // if (stat(dir, &st) != 0) {
+    //     if (mkdir(dir, 0755) != 0) {
+    //         perror("Error creating directory");
+    //         exit(EXIT_FAILURE);
+    //     }
+    // } else if (!S_ISDIR(st.st_mode)) {
+    //     fprintf(stderr, "%s is not a directory\n", dir);
+    //     exit(EXIT_FAILURE);
+    // }
+    return 1;
 }
 
 int untar_uncompress_into(const char *tar_filename, const char *tar_type, const char *dir) {

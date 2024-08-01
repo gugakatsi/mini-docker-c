@@ -287,6 +287,9 @@ int main(int argc, char *argv[]) {
     // display_deps_array(deps_array);
 
     char *temp_dir = "./temp132";
+    if (make_temp_chroot_dir(temp_dir) == 0) {  
+        exit(errno);
+    }
 
     // Fetch/Extract image-manifest layers
     char *auth_token = authorize(image, NULL);
@@ -301,28 +304,26 @@ int main(int argc, char *argv[]) {
         download_image_layers(image, layer_list, layer_ftype_list, temp_dir, auth_token);
         extract_image_layers(layer_list, layer_ftype_list, temp_dir);
     }
-    
+
     // 
-    if (make_temp_chroot_dir(temp_dir) == 0) {  
-        // printf("copie-ed %s", deps_array[0]);
-        // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
-        // copy_required_files(argv[3], NULL, temp_dir);  
+    // printf("copie-ed %s", deps_array[0]);
+    // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
+    // copy_required_files(argv[3], NULL, temp_dir);  
 
-        copy_required_files("/etc/ssl/certs/ca-certificates.crt", NULL, temp_dir);
-        copy_required_files("/etc/resolv.conf", NULL, temp_dir);
-        // Bind mount /dev, /proc, /sys
-        system("mount --bind /dev ./temp132/dev");
-        system("mount --bind /proc ./temp132/proc");
-        system("mount --bind /sys ./temp132/sys");
+    copy_required_files("/etc/ssl/certs/ca-certificates.crt", NULL, temp_dir);
+    copy_required_files("/etc/resolv.conf", NULL, temp_dir);
+    // Bind mount /dev, /proc, /sys
+    system("mount --bind /dev ./temp132/dev");
+    system("mount --bind /proc ./temp132/proc");
+    system("mount --bind /sys ./temp132/sys");
 
-        if (chroot_into(temp_dir) == 0) {
-            // Change directory inside chroot
-            // printf("chrooted-ed\n");
+    if (chroot_into(temp_dir) == 0) {
+        // Change directory inside chroot
+        // printf("chrooted-ed\n");
 
-            if (chdir("/") == -1) {
-                perror("chdir");
-                exit(errno); // Specific exit code for chdir failure
-            }
+        if (chdir("/") == -1) {
+            perror("chdir");
+            exit(errno); // Specific exit code for chdir failure
         }
     }
 
