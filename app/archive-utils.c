@@ -37,7 +37,7 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
     snprintf(cmd, cmd_len, "%s %s -C %s", tar_type, tar_filename, dir);
 
     // Print the constructed command
-    printf("Executing command: %s\n", cmd);
+    // printf("Executing command: %s\n", cmd);
 
     // Execute the command
     int result = system(cmd);
@@ -49,7 +49,7 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
 
     // Check the command execution result
     if (WIFEXITED(result) && WEXITSTATUS(result) == 0) {
-        printf("Untarred successfully %s into %s\n", tar_filename, dir);
+        // printf("Untarred successfully %s into %s\n", tar_filename, dir);
     } else {
         fprintf(stderr, "Command failed with status %d\n", WEXITSTATUS(result));
         free(cmd);

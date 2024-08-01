@@ -128,7 +128,7 @@ char* fetch_http_response(const char *url, const char *accept_content, const cha
         if (token) {
             snprintf(auth_header, sizeof(auth_header), "Authorization: Bearer %s", token);
             headers = curl_slist_append(headers, auth_header);
-            printf("Using Authorization Header: %s\n", auth_header);
+            // printf("Using Authorization Header: %s\n", auth_header);
         }
         if (accept_content) {
             char accept_header[256]; // Renamed to avoid shadowing
@@ -153,7 +153,7 @@ char* fetch_http_response(const char *url, const char *accept_content, const cha
             free(chunk.memory);
             chunk.memory = NULL;
         } else {
-            printf("Response Received:\n%s\n", chunk.memory);
+            // printf("Response Received:\n%s\n", chunk.memory);
         }
 
         curl_easy_cleanup(curl_handle);

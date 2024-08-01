@@ -293,7 +293,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Fetch/Extract image-manifest layers
-    printf("Fetchin token\n");
+    // printf("Fetchin token\n");
     char *auth_token = authorize(image, NULL);
 
     char *layer_list[MAX_LAYERS];
@@ -329,7 +329,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    printf("pid namespace\n");
+    // printf("pid namespace\n");
     // change namespace
     if (unshare(CLONE_NEWPID) == -1) {
         exit(errno);
@@ -374,7 +374,7 @@ int main(int argc, char *argv[]) {
 
 		int status_ptr;
 		waitpid(child_pid, &status_ptr, 0);
-		printf("Child terminated");
+		// printf("Child terminated");
 
        if (WIFEXITED(status_ptr)) {
             printf("Child terminated with exit status %d\n", WEXITSTATUS(status_ptr));

@@ -46,11 +46,11 @@ int fetch_image_manifest(char* image,
 
     // printf("Image manifest %s", image_manifest_res);
     if (parse_layers_from_http_into_list_map(image_manifest_res, layer_list, layer_ftype_list) == 0) {
-        printf("Layers:\n");
+        // printf("Layers:\n");
         // for (int i = 0; i < MAX_LAYERS && layer_list[i] != NULL; i++) {
         //     printf("Digest: %s, MediaType: %s\n", layer_list[i], get_tar_type(layer_ftype_list[i]));
         // }
-        printf("Returning 0\n");
+        // printf("Returning 0\n");
         return 0;
     }
     
@@ -64,15 +64,15 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
     // 3.   Fetch layer blob
     // 4.   Save on disk <filename> 
     for (int i = 0; i < 1; i++) {
-        printf("Index %i\n layer\n", i);
-        printf("trieng\n");
+        // printf("Index %i\n layer\n", i);
+        // printf("trieng\n");
 
         // if (!layers[i]) {
         //     printf("No more layers to fetch\n");
         //     break;
         // };
 
-        printf("SHA <%s>\n", layers[i]);
+        // printf("SHA <%s>\n", layers[i]);
 
         char *sha_ex = layers[i];
         char *blob_url = get_manifest_layer_url_for(image, sha_ex);
@@ -93,14 +93,14 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
         fclose(file);
 
         if (file_size <= 0) {
-            fprintf(stderr, "File %s is empty or error occurred during download\n", sha_ex);
+            // fprintf(stderr, "File %s is empty or error occurred during download\n", sha_ex);
             continue;  // or break if you want to stop on failure
         }
 
-        printf("Successfully downloaded file: %s (Size: %ld bytes)\n", sha_ex, file_size);
+        // printf("Successfully downloaded file: %s (Size: %ld bytes)\n", sha_ex, file_size);
     }
 
-    printf("Probably did download all\n");
+    // printf("Probably did download all\n");
     return 0;
 }
 
@@ -111,7 +111,7 @@ int extract_image_layers(char **layers, char **layer_types, char *dir) {
 
     for (int i = 0; i < 1; i++) {
         char *sha_ex = layers[i];
-        printf("Extracting sha named %s\n", sha_ex);
+        // printf("Extracting sha named %s\n", sha_ex);
         untar_uncompress_into(sha_ex, get_tar_type(layer_types[i]), dir);
     }
 }
