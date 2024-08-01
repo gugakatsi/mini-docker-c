@@ -315,8 +315,9 @@ int main(int argc, char *argv[]) {
     int image_manifest = fetch_image_manifest(image, "latest", 
         auth_token, layer_list, layer_ftype_list);
 
+    printf("Image manifest ==\n %i", image_manifest);
+
     if (image_manifest != -1) {
-        printf("Image manifest ==\n");
         download_image_layers(image, layer_list, layer_ftype_list, "./", auth_token);
         extract_image_layers(layer_list, layer_ftype_list, "./");
     }
