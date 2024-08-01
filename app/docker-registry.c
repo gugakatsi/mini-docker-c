@@ -66,10 +66,10 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
     for (int i = 0; i < MAX_LAYERS && layers[i]; i++) {
         printf("Index %i\n", i);
 
-        if (!layers[i]) {
-            printf("No more layers to fetch\n");
-            break;
-        };
+        // if (!layers[i]) {
+        //     printf("No more layers to fetch\n");
+        //     break;
+        // };
 
         printf("SHA <%s>\n", layers[i]);
 
