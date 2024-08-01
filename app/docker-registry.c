@@ -111,7 +111,7 @@ int extract_image_layers(char **layers, char **layer_types, char *dir) {
 
     for (int i = 0; i < 1; i++) {
         char *sha_ex = layers[i];
-        printf("Extracting sha named\n");
+        printf("Extracting sha named %s\n", sha_ex);
         untar_uncompress_into(sha_ex, get_tar_type(layer_types[i]));
     }
 }
