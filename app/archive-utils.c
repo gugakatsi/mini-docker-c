@@ -43,13 +43,13 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
     }
 
     // Ensure there is space for the options
-    if (i + 3 >= sizeof(options) / sizeof(options[0])) {
+    if (i >= sizeof(options) / sizeof(options[0]) - 3) {
         fprintf(stderr, "Too many options\n");
         free(sys_command);
         return -1;
     }
 
-    // Append "-C" and the target directory to options
+    // Append the options and arguments
     options[i++] = "-C";
     options[i++] = (char *)dir; // Directory to extract into
     options[i++] = tar_filename; // Tar file name
