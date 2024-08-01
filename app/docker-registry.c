@@ -63,7 +63,7 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
     // 2.   Get layer url
     // 3.   Fetch layer blob
     // 4.   Save on disk <filename> 
-    for (int i = 0; i < MAX_LAYERS && layers[i] != NULL; i++) {
+    for (int i = 0; i < 2 && layers[i] != NULL; i++) {
         if (!layers[i]) {
             printf("No more layers to fetch\n");
             break;
