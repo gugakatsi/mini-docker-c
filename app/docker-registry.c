@@ -108,10 +108,10 @@ int extract_image_layers(char **layers, char **layer_types, char *dir) {
     // 1. Iterate
     // 2.   Get each file on disk 
     // 3.   Untar/Gzip each file according to - types
-    printf("Extracting sha named\n");
 
-    for (int i = 0; i < MAX_LAYERS && layers[i] != NULL; i++) {
+    for (int i = 0; i < 1; i++) {
         char *sha_ex = layers[i];
+        printf("Extracting sha named\n");
         untar_uncompress_into(sha_ex, get_tar_type(layer_types[i]));
     }
 }
