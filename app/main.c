@@ -316,6 +316,7 @@ int main(int argc, char *argv[]) {
         auth_token, layer_list, layer_ftype_list);
 
     if (image_manifest != -1) {
+        printf("Image manifest ==\n");
         download_image_layers(image, layer_list, layer_ftype_list, "./", auth_token);
         extract_image_layers(layer_list, layer_ftype_list, "./");
     }
