@@ -25,73 +25,39 @@ int untar_uncompress_into(const char *tar_filename, const char *tar_type, const 
     // Ensure the directory exists
     ensure_directory_exists(dir);
 
-    // Make a copy of tar_type because strtok modifies the string
-    char *sys_command = strdup(tar_type);
-    if (sys_command == NULL) {
-        perror("strdup failed");
+    // Allocate memory for the command string
+    size_t cmd_len = strlen(tar_type) + strlen(tar_filename) + strlen(dir) + 50;
+    char *cmd = (char *)malloc(cmd_len);
+    if (cmd == NULL) {
+        perror("Error allocating memory for command");
         return -1;
     }
 
-    // Split the sys_command into the command and its options
-    char *command = strtok(sys_command, " ");
-    char *options[10];
-    int i = 0;
-
-    while (command != NULL) {
-        options[i++] = command;
-        command = strtok(NULL, " ");
-    }
-
-    // Ensure there is space for the options
-    if (i >= sizeof(options) / sizeof(options[0]) - 3) {
-        fprintf(stderr, "Too many options\n");
-        free(sys_command);
-        return -1;
-    }
-
-    // Append the options and arguments
-    options[i++] = "-C";
-    options[i++] = (char *)dir; // Directory to extract into
-    options[i++] = tar_filename; // Tar file name
-    options[i] = NULL; // Null-terminate the array
-
-    // Construct the command string for printing
-    char cmd_str[1024];
-    size_t cmd_str_len = 0;
-    for (int j = 0; j < i; j++) {
-        cmd_str_len += snprintf(cmd_str + cmd_str_len, sizeof(cmd_str) - cmd_str_len, "%s ", options[j]);
-    }
-    cmd_str[cmd_str_len - 1] = '\0'; // Remove the trailing space
+    // Construct the command string
+    snprintf(cmd, cmd_len, "%s %s -C %s", tar_type, tar_filename, dir);
 
     // Print the constructed command
-    printf("Executing command: %s\n", cmd_str);
+    printf("Executing command: %s\n", cmd);
 
-    // Fork a new process to execute the command
-    pid_t pid = fork();
-    if (pid == -1) {
-        perror("fork failed");
-        free(sys_command);
+    // Execute the command
+    int result = system(cmd);
+    if (result == -1) {
+        perror("system failed");
+        free(cmd);
         return -1;
-    } else if (pid == 0) {
-        // Child process: execute the command
-        if (execvp(options[0], options) == -1) {
-            perror("execvp failed");
-            exit(errno);
-        }
-    } else {
-        // Parent process: wait for the child to finish
-        int status;
-        waitpid(pid, &status, 0);
-        if (status != 0) {
-            fprintf(stderr, "Command failed with status %d\n", status);
-            free(sys_command);
-            return -1;
-        }
     }
 
-    printf("Untarred successfully %s into %s\n", tar_filename, dir);
+    // Check the command execution result
+    if (WIFEXITED(result) && WEXITSTATUS(result) == 0) {
+        printf("Untarred successfully %s into %s\n", tar_filename, dir);
+    } else {
+        fprintf(stderr, "Command failed with status %d\n", WEXITSTATUS(result));
+        free(cmd);
+        return -1;
+    }
 
-    free(sys_command);
+    // Free the allocated memory
+    free(cmd);
     return 0;
 }
 
