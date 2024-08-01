@@ -78,6 +78,11 @@ int download_image_layers(char *image, char **layers, char **layer_types, char *
             token, 
             sha_ex
         );
+
+        FILE *fp = fopen(sha_ex, "r");
+        if (fp == NULL) {
+            fprintf(stderr, "Failed to open file %s for writing\n", sha_ex);
+        }
     }
 
     printf("Probably did download all\n");
