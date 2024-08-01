@@ -140,11 +140,11 @@ char* fetch_http_response(const char *url, const char *accept_content, const cha
         }
         
         curl_easy_setopt(curl_handle, CURLOPT_URL, url);
-        printf("REQ URL SENT %s\n\n", url);
+        // printf("REQ URL SENT %s\n\n", url);
         curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, "curl/7.88.1");
         curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
         curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, (void *)&chunk);
-        curl_easy_setopt(curl_handle, CURLOPT_VERBOSE, 1L); // Enable verbose output for debugging
+        // curl_easy_setopt(curl_handle, CURLOPT_VERBOSE, 1L); // Enable verbose output for debugging
 
         res = curl_easy_perform(curl_handle);
 
