@@ -291,7 +291,7 @@ int main(int argc, char *argv[]) {
         // printf("copie-ed %s", deps_array[0]);
         // copy_required_files(full_command_name, deps_array, temp_dir); // FIXME: ignore file exists error -> check if file has any content?
         // copy_required_files(argv[3], NULL, temp_dir);
-        copy_required_files("/bin", NULL, temp_dir);
+        // copy_required_files("/bin", NULL, temp_dir);
         copy_required_files("/etc/ssl/certs/ca-certificates.crt", NULL, temp_dir);
         copy_required_files("/etc/resolv.conf", NULL, temp_dir);
         // Bind mount /dev, /proc, /sys
