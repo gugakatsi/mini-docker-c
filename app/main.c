@@ -81,6 +81,8 @@ char** list_shared_libraries(const char *filename) {
             continue;
         }
 
+        printf("-----------pathname %s\n", pathname);
+
         // Reallocate memory if needed
         if (dep_i >= deps_size) {
             deps_size *= 2;
@@ -282,7 +284,7 @@ int main(int argc, char *argv[]) {
     char *full_command_name = get_full_command_name("/bin/tar");
 	char **deps_array = list_shared_libraries(full_command_name);
     printf("Error? %s | and deps %s|", "/bin/tar", deps_array[0]);
-    display_deps_array(deps_array);
+    // display_deps_array(deps_array);
 
     char *temp_dir = "./temp132";
     if (make_temp_chroot_dir(temp_dir) == 0) {  
