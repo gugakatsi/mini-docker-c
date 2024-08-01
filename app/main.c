@@ -293,6 +293,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Fetch/Extract image-manifest layers
+    printf("Fetchin token\n");
     char *auth_token = authorize(image, NULL);
 
     char *layer_list[MAX_LAYERS];
