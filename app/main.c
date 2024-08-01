@@ -287,7 +287,7 @@ int main(int argc, char *argv[]) {
     // display_deps_array(deps_array);
 
     char *temp_dir = "./temp132";
-    if (make_temp_chroot_dir(temp_dir) == 0) {  
+    if (make_temp_chroot_dir(temp_dir) != 0) {  
         perror("make temp dir>");
         exit(errno);
     }
