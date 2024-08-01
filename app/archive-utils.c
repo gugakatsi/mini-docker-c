@@ -19,7 +19,6 @@ void ensure_directory_exists(const char *dir) {
     //     fprintf(stderr, "%s is not a directory\n", dir);
     //     exit(EXIT_FAILURE);
     // }
-    return 1;
 }
 
 int untar_uncompress_into(const char *tar_filename, const char *tar_type, const char *dir) {
